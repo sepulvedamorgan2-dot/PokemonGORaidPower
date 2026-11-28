@@ -77,7 +77,7 @@ export default {
       <button class="btn btn-primary rounded-pill mb-2" v-on:click="$refs.pageTab.tabNumber = 1">Back</button>
     <keep-alive>
       <trade-card
-          @add-trade-card="tradeCardList.add($event); tradeCardToEdit = tradeCardList.items[tradeCardList.items.length - 1]; $refs.pageTab.tabNumber = 3"
+          @add-trade-card="tradeCardList.add($event); tradeCardToEdit = tradeCardList.items[tradeCardList.items.length - 1]; $refs.pageTab.tabNumber = 1"
           :pokemon-list="pokemonList" :pokemon-list-api="pokemonListApi" :is-new=true></trade-card>
     </keep-alive>
     </template>

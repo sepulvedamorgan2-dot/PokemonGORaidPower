@@ -5,9 +5,16 @@ import SearchBar from "@/Components/Universal/SearchBar.vue";
 import {VueDraggable} from "vue-draggable-plus";
 import {PokemonList} from "@/models/PokemonList.js";
 import {onSnapshot} from "firebase/firestore";
+import pokeList from "@/views/PokeList.vue";
+import {auth} from "@/firebase/index.js";
 
 export default {
   name: "PokelistContainer",
+  computed: {
+    pokeList() {
+      return pokeList
+    }
+  },
   components: {
     VueDraggable,
     PokemonlistItem,
@@ -28,11 +35,14 @@ export default {
   },
 
   methods: {
-    updateMatches(matches){
+    auth() {
+      return auth
+    },
+    updateMatches(matches) {
       this.matches = matches;
     },
   },
-  mounted: async function (){
+  mounted: async function () {
 
 
     this.matches = []
@@ -42,16 +52,21 @@ export default {
   watch: {
     fullPokemonList: {
       handler: function () {
-        if(this.deletedMon) {
+        if (this.deletedMon) {
 
           this.updateMatches(this.matches.filter(p => p !== this.deletedMon));
           this.deletedMon = null;
-        } else{
+        } else {
           this.updateMatches(this.fullPokemonList.items);
         }
       }, deep: true
     }
   },
+  inject: {
+    authUser: {
+      default: null
+    }
+  }
 }
 </script>
 
@@ -66,7 +81,6 @@ export default {
 
 
     >
-
 
 
     </search-bar-container>
@@ -123,11 +137,27 @@ export default {
       </div>
 
 
-      <vue-draggable :delay="100" :delay-on-touch-only="true"
-                     :force-fallback="true" draggable=".draggable" v-model="fullPokemonList.items" class="alternateBg poke-list">
-        <pokemonlist-item class="draggable" v-for="pokemonInstance in matches" :key="pokemonInstance.Id" :pokemon-instance="pokemonInstance "
-                          @update-item="fullPokemonList.update(pokemonInstance); console.log('eee')"
-                          @delete-item="fullPokemonList.remove($event)"></pokemonlist-item>
+
+      <div v-if="fullPokemonList.items[0] === false " class="text-center mt-3">
+        <div>
+          <p class="text-center">LOADING</p>
+        </div>
+      </div>
+      <div v-else-if="!auth().currentUser?.uid" >
+        <div class="d-flex flex-wrap py-3 border-top bg-light-subtle border-bottom" >
+          <div style="height: 30vh" class="w-100 px-4  text-center align-content-center">
+           <router-link class="text-center" to="/search-trades">Create an account or sign in to add Pokémon to your Inventory</router-link>
+
+          </div>
+        </div>
+      </div>
+      <vue-draggable v-if="authUser?.uid && fullPokemonList.items[0] !== false" :delay="100" :delay-on-touch-only="true"
+                     :force-fallback="true" draggable=".draggable" v-model="fullPokemonList.items"
+                     class="alternateBg poke-list">
+        <pokemonlist-item class="draggable" v-for="pokemonInstance in matches" :key="pokemonInstance.Id"
+                          :pokemon-instance="pokemonInstance "
+                          @update-item="fullPokemonList.update(pokemonInstance, authUser); console.log('eee')"
+                          @delete-item="fullPokemonList.remove($event, authUser)"></pokemonlist-item>
       </vue-draggable>
     </div>
   </div>
@@ -145,7 +175,7 @@ export default {
 }
 
 .poke-list {
-  > div:nth-child(even){
+  > div:nth-child(even) {
     background-color: $lighter;
   }
 }
@@ -157,6 +187,7 @@ export default {
 .movewidth {
   width: 120px;
 }
+
 .spacer {
   width: 25px;
 }

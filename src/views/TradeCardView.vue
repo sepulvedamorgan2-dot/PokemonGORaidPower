@@ -39,6 +39,14 @@
          this.tradeCardList.push(tradeCard);
        }
      },
+     inject: {
+        authUser: {
+          default: null
+        },
+        pokemonList: {
+          default: null
+        }
+     }
 
    }
 </script>
@@ -50,8 +58,10 @@
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-12 col-lg-8 mt-3">
+         <div v-if="!authUser?.uid">
 
-        <trade-page @add-trade-card="addTradeCard" :pokemon-list-api="pokemonListApi" :pokemon-list="pokemonList" :trade-card-list="tradeCardList" ></trade-page>
+         </div>
+        <trade-page v-else @add-trade-card="addTradeCard" :pokemon-list-api="pokemonListApi" :pokemon-list="pokemonList" :trade-card-list="tradeCardList" ></trade-page>
         <!--                <trade-card class="mb-2" :options="selectedOptions" :have-list="haveList"  :wanted-list="wantList" :pokemon-list-api="pokemonListAPI" :pokemon-list="pokemonList" :></trade-card>-->
       </div>
     </div>

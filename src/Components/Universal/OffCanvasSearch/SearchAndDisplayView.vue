@@ -31,6 +31,9 @@ export default {
       return HorizontalCardContainer
     },
     getResults() {
+        if (this.listToSearch[0] === false) {
+            return [];
+        }
 
         let resultObjects = [];
         for (let pokemonQueried of this.listToSearch) {

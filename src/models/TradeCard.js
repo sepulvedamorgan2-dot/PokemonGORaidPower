@@ -9,6 +9,7 @@ import GameDataApi from "@/models/factories/GameDataApi.js";
  * @param data An object containing the properties of the TradeCard.
  */
 export function TradeCard(data = {}) {
+    this.ownerUid = data.ownerUid ?? '';
     this.id = data.id ?? null;
     this.title = data.title ?? 'My Trade Card';
     this.featuredPokemon = data.featuredPokemon ?? [];
@@ -166,6 +167,33 @@ export function TradeCard(data = {}) {
                     }
                 }
             }
+        }
+    }
+}
+TradeCard.toFirestore = function () {
+    return {
+        ownerUid: this.ownerUid,
+        id: this.id,
+        title: this.title,
+        featuredPokemon: this.featuredPokemon,
+        allBackgrounds: this.allBackgrounds,
+        allTags: this.allTags,
+        allHaveImages: this.allHaveImages,
+        allWantImages: this.allWantImages,
+        allowCustomOffers: this.allowCustomOffers,
+        flyingOrRemote: this.flyingOrRemote,
+        haveList: this.haveList,
+        wantList: this.wantList,
+        haveOptions: {
+            canFly: this.haveOptions?.canFly ?? 'Can Fly',
+            trinketUsage: this.haveOptions?.trinketUsage ?? 'No Trinket',
+            guaranteedLuckies: this.haveOptions?.guaranteedLuckies ?? 'N/A'
+        },
+        wantOptions: {
+            trinketUsage: this.wantOptions?.trinketUsage ?? 'No Trinket',
+            tradeFriendship: this.wantOptions?.tradeFriendship ?? 'No Friendship Info',
+            mirrorTrades: this.wantOptions?.mirrorTrades ?? 'N/A',
+            guaranteedLuckies: this.wantOptions?.guaranteedLuckies ?? 'N/A'
         }
     }
 }

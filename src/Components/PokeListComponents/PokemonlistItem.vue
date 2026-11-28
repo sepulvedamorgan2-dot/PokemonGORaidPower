@@ -18,16 +18,10 @@ export default {
     ImageWithDetails
   },
   data: function () {
-
     return {}
-
   },
-
   props: {
     pokemonInstance: {type: PokemonInstance, required: false},
-
-
-
   },
 
   methods: {
@@ -35,7 +29,8 @@ export default {
       this.bsOffCanvas.show();
     }
   },
-
+  inject: {
+  }
 }
 </script>
 

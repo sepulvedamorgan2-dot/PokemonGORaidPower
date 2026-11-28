@@ -23,12 +23,18 @@ export default {
       tradeCardToView: null,
     }
   },
-
   props: {
-    pokemonList: {type: Array, required: true},
     pokemonListApi: {type: Array, required: true},
     tradeCardList: {type: Array, required: true},
     offers: {type: Array}
+  },
+  inject: {
+    authUser: {
+      default: null
+    },
+    pokemonList: {
+      default: null
+    }
   },
   methods: {
     handleSearch(searchParams) {

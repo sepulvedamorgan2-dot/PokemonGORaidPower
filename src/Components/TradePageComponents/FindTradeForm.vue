@@ -15,10 +15,14 @@ import {
   MIRROR_TOGGLE_IMAGE_DEFAULT, TRINKET_TOGGLE_IMAGE_ARRAY,
   TRINKET_TOGGLE_IMAGE_DEFAULT
 } from "@/models/ImageToggleArrays.js";
+import imageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
 
 export default {
   name: "FindTradeForm",
   computed: {
+    imageOnlyCard() {
+      return imageOnlyCard
+    },
     haveListCard() {
       return haveListCard
     },
@@ -136,7 +140,7 @@ export default {
             </div>
             <div class="col-6">
               <add-pokemon-trade-off-canvas :card-container-style="DualSearchAndDisplayView"
-                                            :card-style="haveListCard"
+                                            :card-style="imageOnlyCard"
                                             @add-pokemon="manageListClick($event, haveSearchList)"
                                             :list-to-highlight="haveSearchList"
                                             :secondary-pokemon-list-to-search="pokemonListApi"
