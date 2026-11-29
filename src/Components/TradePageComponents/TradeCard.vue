@@ -67,6 +67,11 @@ export default {
     existingTradeCard: {type: TradeCard},
     isNew: {type: Boolean, default: false},
   },
+  inject: {
+    authUser: {
+      default: null
+    },
+  },
   watch: {
     // existingTradeCard: {
     //   handler: function (newVal) {
@@ -148,6 +153,7 @@ export default {
         this.validation = true
         return false;
       }
+      this.tradeCard.owner = this.authUser.toFireStore()
       this.existingTradeCard.saveCardChanges(this.tradeCard.getUnreffedClone(), this.existingTradeCard.getUnreffedClone());
       this.mode = 0;
     },

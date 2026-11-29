@@ -6,6 +6,9 @@ import PageTabs from "@/Components/TradePageComponents/PageTabs.vue";
 import SimpleTradeCard from "@/Components/TradePageComponents/SimpleTradeCard.vue";
 import TradeCard from "@/Components/TradePageComponents/TradeCard.vue";
 import OfferTradeCard from "@/Components/TradePageComponents/OfferTradeCard.vue";
+import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
+import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
+import cloneDeep from "lodash.clonedeep";
 
 
 export default {
@@ -21,6 +24,7 @@ export default {
   data: function () {
     return {
       tradeCardToView: null,
+      results: [],
     }
   },
   props: {
@@ -38,12 +42,21 @@ export default {
   },
   methods: {
     handleSearch(searchParams) {
-      console.log('Search parameters received:', searchParams);
-      this.$refs.pageTab.tabNumber = 2;
-    },
-    openTradeCard(tradeCard) {
+      console.log(searchParams)
 
+      TradeCardCollection.getSearchQuerySnapshot(cloneDeep(searchParams), this.results).then(() => {
+        this.$refs.pageTab.tabNumber = 2;
+      });
+    },
+    async searchNew() {
+      TradeCardCollection.getRecentAppTradeCardsSnapshot(this.results).then(() => {
+        this.$refs.pageTab.tabNumber = 2;
+      })
+
+    },
+    async openTradeCard(tradeCard) {
       this.tradeCardToView = tradeCard;
+      await TradeCardListsCollection.getTradeCardLists(this.tradeCardToView);
       this.$refs.pageTab.tabNumber = 3;
     },
 
@@ -61,7 +74,7 @@ export default {
     <div>
       <page-tabs ref="pageTab">
         <template #pageOne>
-          <find-trade-form @search="handleSearch($event)" :pokemon-list-api="pokemonListApi"
+          <find-trade-form @search-new="searchNew()" @search="handleSearch($event)" :pokemon-list-api="pokemonListApi"
                            :pokemon-list="pokemonList"></find-trade-form>
         </template>
         <template #pageTwo>
@@ -75,7 +88,7 @@ export default {
 
           </div>
           <div class="row g-1">
-            <div v-for="tradeCard in tradeCardList.items" class="col-12 force-hover  col-sm-6 col-lg-4">
+            <div v-for="tradeCard in results" class="col-12 force-hover  col-sm-6 col-lg-4">
             <simple-trade-card  :haveFlightInfo="true"
                                v-on:click="openTradeCard(tradeCard)"
                                 :key="tradeCard.id" :trade-card="tradeCard">

@@ -87,7 +87,6 @@ export default {
     },
     manageListClick(pokemonInstanceBoolean, list) {
 
-
       if (!pokemonInstanceBoolean[1]) {
         if (list.length > 9) {
           alert('You can only search for 10 Pokemon at a time')
@@ -104,8 +103,8 @@ export default {
     findTrade(){
 
       const searchParams = {
-        wantedList: this.wantedSearchList,
-        haveList: this.haveSearchList,
+        wantedList: this.wantedSearchList.map(pokemon => pokemon.pokemon.image),
+        haveList: this.haveSearchList.map(pokemon => pokemon.pokemon.image),
         filters: this.toggleFilters
       }
       this.$emit('search', searchParams);
@@ -198,7 +197,7 @@ export default {
               </button>
             </div>
             <div class="col-12">
-              <button @click="findTrade()" class="btn w-100 btn-outline-primary">
+              <button @click="$emit('searchNew')" class="btn w-100 btn-outline-primary">
                  Browse All Newest Trades
               </button>
             </div>

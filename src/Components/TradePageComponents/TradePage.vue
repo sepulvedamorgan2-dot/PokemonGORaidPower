@@ -55,7 +55,6 @@ export default {
     }, async openTradeCard(tradeCard) {
       this.tradeCardToEdit = tradeCard;
       await TradeCardListsCollection.getTradeCardLists(this.tradeCardToEdit);
-      console.log('Trade card to edit:', this.tradeCardToEdit);
       this.$refs.pageTab.tabNumber = 3;
     },
     handleDelete(tradeCard){

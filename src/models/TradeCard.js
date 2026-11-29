@@ -12,7 +12,9 @@ import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
  */
 export function TradeCard(data = {}) {
     this.ownerUid = data.ownerUid ?? '';
+    this.owner = data.owner ?? '';
     this.id = data.id ?? null;
+    this.status = data.status ?? true;
     this.title = data.title ?? 'My Trade Card';
     this.featuredPokemon = data.featuredPokemon ?? [];
     this.allBackgrounds = data.allBackgrounds ?? [];
@@ -104,8 +106,9 @@ export function TradeCard(data = {}) {
 
     this.saveCardChanges = function(sourceCard, previousCard) {
         if (!sourceCard) return;
-
+        this.owner = sourceCard.owner ?? this.owner;
         this.title = sourceCard.title ?? this.title;
+        this.status = sourceCard.status ?? this.status;
         this.flyingOrRemote = sourceCard.flyingOrRemote ?? this.flyingOrRemote;
         this.featuredPokemon = sourceCard.featuredPokemon ?? this.featuredPokemon;
         this.allBackgrounds = sourceCard.allBackgrounds ?? this.allBackgrounds;
@@ -181,7 +184,7 @@ export function TradeCard(data = {}) {
     this.toFirestore = function () {
         return {
             ownerUid: this.ownerUid,
-          
+            status: this.status,
             title: this.title,
             featuredPokemon: this.featuredPokemon,
             allBackgrounds: this.allBackgrounds,
@@ -190,6 +193,7 @@ export function TradeCard(data = {}) {
             allWantImages: this.allWantImages,
             allowCustomOffers: this.allowCustomOffers,
             flyingOrRemote: this.flyingOrRemote,
+            owner: this.owner,
             // haveList: this.haveList,
             // wantList: this.wantList,
             haveOptions: {
