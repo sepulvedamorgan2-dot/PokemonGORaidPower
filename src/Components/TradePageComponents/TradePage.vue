@@ -30,6 +30,7 @@ export default {
   data: function () {
     return {
       tradeCardToEdit: null,
+      loading: true
     }
   },
   props: {
@@ -37,19 +38,22 @@ export default {
     pokemonListApi: {type: Array, required: true},
     tradeCardList: {type: Array, required: true},
 
+
   },
   inject: {
     authUser: {
       default: null
     },
 
-  }, created() {
-    TradeCardCollection.syncTradeCards(this.tradeCardList, this.authUser);
+  }, async created() {
+    await TradeCardCollection.syncTradeCards(this.tradeCardList, this.authUser)
+      this.loading = false
   }, methods: {
     addTradeCard(tradeCard) {
-      TradeCardCollection.addTradeCard(tradeCard, this.authUser).then((what) => {
-        console.log('Trade card added to Firestore:', what);
-        TradeCardListsCollection.setTradeCardLists(tradeCard, what)
+      tradeCard.owner = this.authUser.toFireStore();
+      TradeCardCollection.addTradeCard(tradeCard, this.authUser).then((tradeCardRef) => {
+        console.log('Trade card added to Firestore:', tradeCardRef);
+        TradeCardListsCollection.setTradeCardLists(tradeCard, tradeCardRef)
       })
       this.$refs.pageTab.tabNumber = 1
     }, async openTradeCard(tradeCard) {
@@ -81,6 +85,10 @@ export default {
           <i class="bi bi-plus-lg fs-4"></i>
         </button>
       </div>
+      <div v-if="loading">
+        <p>Loading...</p>
+      </div>
+      <div v-else>
       <vue-draggable  :delay="100" :delay-on-touch-only="true"
                      :force-fallback="true" draggable=".draggable" v-model="tradeCardList.items"  class="row  g-2">
 
@@ -103,6 +111,7 @@ export default {
           </card-container>
         </div>
       </vue-draggable>
+      </div>
     </template>
     <template #pageTwo>
       <button class="btn btn-primary rounded-pill mb-2" v-on:click="$refs.pageTab.tabNumber = 1">Back</button>

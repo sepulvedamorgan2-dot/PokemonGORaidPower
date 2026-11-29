@@ -3,7 +3,7 @@ import {PokemonList} from "@/models/PokemonList.js";
 import GameDataApi from "@/models/factories/GameDataApi.js";
 import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
-
+import { serverTimestamp } from "firebase/firestore";
 
 /**
  * TradeCard represents a trade card that contains a list of Pokémon the user has and wants.
@@ -14,8 +14,9 @@ export function TradeCard(data = {}) {
     this.ownerUid = data.ownerUid ?? '';
     this.owner = data.owner ?? '';
     this.id = data.id ?? null;
+    this.lastEdited = data.lastEdited ?? null;
     this.status = data.status ?? true;
-    this.title = data.title ?? 'My Trade Card';
+    this.title = data.title ?? '';
     this.featuredPokemon = data.featuredPokemon ?? [];
     this.allBackgrounds = data.allBackgrounds ?? [];
     this.allTags = data.allTags ?? [];
@@ -106,9 +107,14 @@ export function TradeCard(data = {}) {
 
     this.saveCardChanges = function(sourceCard, previousCard) {
         if (!sourceCard) return;
+        console.log(sourceCard);
+        if(sourceCard.title === '') {
+            sourceCard.title = sourceCard.owner.uid
+        }
         this.owner = sourceCard.owner ?? this.owner;
         this.title = sourceCard.title ?? this.title;
         this.status = sourceCard.status ?? this.status;
+        this.lastEdited = serverTimestamp();
         this.flyingOrRemote = sourceCard.flyingOrRemote ?? this.flyingOrRemote;
         this.featuredPokemon = sourceCard.featuredPokemon ?? this.featuredPokemon;
         this.allBackgrounds = sourceCard.allBackgrounds ?? this.allBackgrounds;
@@ -182,6 +188,10 @@ export function TradeCard(data = {}) {
 
 
     this.toFirestore = function () {
+        if (this.title === '') {
+            this.title = this.owner.friendshipCode;
+        }
+
         return {
             ownerUid: this.ownerUid,
             status: this.status,
@@ -189,6 +199,7 @@ export function TradeCard(data = {}) {
             featuredPokemon: this.featuredPokemon,
             allBackgrounds: this.allBackgrounds,
             allTags: this.allTags,
+            lastEdited: serverTimestamp(),
             allHaveImages: this.allHaveImages,
             allWantImages: this.allWantImages,
             allowCustomOffers: this.allowCustomOffers,

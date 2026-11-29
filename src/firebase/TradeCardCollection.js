@@ -11,7 +11,7 @@ import {
     getDocs,
     limit,
     and,
-    or
+    or, orderBy
 } from "firebase/firestore";
 import {UserCollection} from "@/firebase/UserCollection.js";
 import {db} from "@/firebase/index.js";
@@ -22,6 +22,7 @@ import {
     MIRROR_TOGGLE_IMAGE_DEFAULT,
     TRINKET_TOGGLE_IMAGE_DEFAULT
 } from "@/models/ImageToggleArrays.js";
+
 
 
 export class TradeCardCollection {
@@ -41,6 +42,7 @@ export class TradeCardCollection {
         return query(TradeCardCollection.getCollection(),
             where('status', '==', true),
             limit(20),
+            orderBy('lastEdited', 'desc')
 
             // where('ownerUid', '!=', user.uid)
 
@@ -69,13 +71,13 @@ export class TradeCardCollection {
 
         if (haveItems.length > 0) {
             queries.push(
-                getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, haveItems, 'allHaveImages'))
+                getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, haveItems, 'allWantImages'))
             );
         }
 
         if (wantedItems.length > 0) {
             queries.push(
-                getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, wantedItems, 'allWantImages'))
+                getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, wantedItems, 'allHaveImages'))
             );
         }
 
@@ -116,6 +118,10 @@ export class TradeCardCollection {
         if (searchParams.filters.canFly !== FLY_TOGGLE_IMAGE_DEFAULT && canFlyArr.length > 0) {
             filters.push(where('flyingOrRemote', 'in', canFlyArr.slice(0, 30)));
         }
+        // const user = searchParams?.user;
+        // if (user) {
+        //     filters.push(where('ownerUid', '!=', user.uid));
+        // }
 
         const trinketArr = searchParams.filters.useTrinket?.firebaseArray ?? [];
         if (searchParams.filters.useTrinket !== TRINKET_TOGGLE_IMAGE_DEFAULT && trinketArr.length > 0) {
@@ -142,16 +148,19 @@ export class TradeCardCollection {
     }
 
 
-    static syncTradeCards(tradecardList, user) {
-        return onSnapshot(TradeCardCollection.getUsersTradeCardsQuery(user), (snapshot) => {
+    static async syncTradeCards(tradecardList, user) {
+        return new Promise((resolve,reject) => {onSnapshot(TradeCardCollection.getUsersTradeCardsQuery(user), (snapshot) => {
             tradecardList.items.splice(0, tradecardList.items.length);
             snapshot.forEach(doc => {
                 let tradeCardToAdd = doc.data()
                 tradeCardToAdd.id = doc.id;
                 tradecardList.items.push(new TradeCard(tradeCardToAdd));
             });
+            resolve();
 
-        });
+        });})
+
+
     }
 
     static getTradeCardDoc(tradeCard) {
@@ -165,6 +174,7 @@ export class TradeCardCollection {
 
     static addTradeCard(tradeCard, user) {
         console.log(tradeCard)
+        tradeCard.owner = user.toFireStore();
         tradeCard.ownerUid = user.uid;
         const tradeCardCollectionRef = TradeCardCollection.getCollection();
         return addDoc(tradeCardCollectionRef, tradeCard.toFirestore());

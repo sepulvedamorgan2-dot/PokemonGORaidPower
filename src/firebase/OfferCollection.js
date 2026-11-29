@@ -1,7 +1,7 @@
-import {addDoc, collection, onSnapshot, query, where} from "firebase/firestore";
+import {addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, query, setDoc, where} from "firebase/firestore";
 import {db} from "@/firebase/index.js";
 
-class OfferCollection {
+export class OfferCollection {
     static COLLECTION_NAME = 'offers';
 
     static getCollection() {
@@ -10,10 +10,34 @@ class OfferCollection {
     static userOnlyOffersQuery(user) {
         return query(OfferCollection.getCollection(),
             where('playerIdArray', "array-contains", user.uid),
-            where('status', '==', true)
+
         );
     }
+    static getDocument(offer) {
+        return doc(OfferCollection.getCollection(), offer.id);
+    }
+    static setOfferDeclined(offer) {
+        const offerDocRef = OfferCollection.getDocument(offer);
+        return setDoc(offerDocRef, {status: 'Declined'}, {merge: true});
+    }
+    static setOfferPending(offer) {
+        const offerDocRef = OfferCollection.getDocument(offer);
+        return setDoc(offerDocRef, {status: 'Pending'}, {merge: true});
+    }
+    static setOfferAccepted(offer) {
+        const offerDocRef = OfferCollection.getDocument(offer);
+        return setDoc(offerDocRef, {status: 'Accepted'}, {merge: true});
+    }
+    static setOfferCompleted(offer) {
+        const offerDocRef = OfferCollection.getDocument(offer);
+        return setDoc(offerDocRef, {status: 'Completed'}, {merge: true});
+    }
+    static deleteOffer(offer) {
+        const offerDocRef = OfferCollection.getDocument(offer);
+        return deleteDoc(offerDocRef);
+    }
     static getUserOnlyOffersSnapshot(offerList, user) {
+
         return onSnapshot(OfferCollection.userOnlyOffersQuery(user), (snapshot) => {
             offerList.splice(0, offerList.length);
             snapshot.forEach(doc => {
@@ -24,6 +48,7 @@ class OfferCollection {
         });
     }
     static submitOffer(offer) {
+        console.log(offer)
         const offerCollectionRef = OfferCollection.getCollection();
         return addDoc(offerCollectionRef, offer.toFirestore());
     }

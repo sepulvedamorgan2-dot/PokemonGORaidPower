@@ -15,18 +15,27 @@ export function Offer(data = {}) {
     this.playerIdArray = data.playerIdArray ?? []
     this.cardCreator = data.cardCreator ?? null
     this.offerCreator = data.offerCreator ?? null
+    this.toFirestore = function () {
+        const offerCreatorReceives = [];
+        for (const option of this.offerCreatorReceives) {
+            offerCreatorReceives.push(option.toFirestore());
+        }
+        const cardCreatorReceives = [];
+        for (const option of this.cardCreatorReceives) {
+            cardCreatorReceives.push(option.toFirestore());
+        }
+        return {
+            status: this.status,
+            title: this.title,
+            flyingOrRemote: this.flyingOrRemote,
+            offerCreatorReceives: offerCreatorReceives,
+            cardCreatorReceives: cardCreatorReceives,
+            haveOptions: this.haveOptions,
+            wantOptions: this.wantOptions,
+            playerIdArray: this.playerIdArray,
+            cardCreator: this.cardCreator,
+            offerCreator: this.offerCreator
+        };
+    }
 }
-Offer.toFirestore = function (offer) {
-    return {
-        status: offer.status,
-        title: offer.title,
-        flyingOrRemote: offer.flyingOrRemote,
-        offerCreatorReceives: offer.offerCreatorReceives,
-        cardCreatorReceives: offer.cardCreatorReceives,
-        haveOptions: offer.haveOptions,
-        wantOptions: offer.wantOptions,
-        playerIdArray: offer.playerIdArray,
-        cardCreator: offer.cardCreator,
-        offerCreator: offer.offerCreator
-    };
-}
+

@@ -21,6 +21,7 @@ export function User(data) {
 
     this.toFireStore = function () {
         return {
+            uid: this.uid,
             displayName: this.displayName,
             friendshipCode: this.friendshipCode,
             socialMedia: this.socialMedia,

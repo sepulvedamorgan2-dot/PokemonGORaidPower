@@ -73,6 +73,11 @@ export default {
     pokemonListApi: {type: Array, required: false, default: null},
   },
   watch: {},
+  inject: {
+    authUser: {
+      default: null
+    },
+  },
 
   methods: {
     handleCustomOffer(pokemonInstance) {
@@ -113,8 +118,12 @@ export default {
         cardCreatorReceives: offer.tradeCard.wantList.items,
         // replacce with full user objects
         // offerCreator: offer.tradeCard.creator,
+        title: offer.tradeCard.title,
         // cardCreator: offer.tradeCard.creator,
-        playerIdArray: [1,2],
+        offerCreator: this.authUser.toFireStore(),
+
+        playerIdArray: [offer.tradeCard.ownerUid, this.authUser.uid],
+        cardCreator: offer.tradeCard.owner,
         haveOptions: offer.tradeCard.haveOptions,
         wantOptions: offer.tradeCard.wantOptions,
 

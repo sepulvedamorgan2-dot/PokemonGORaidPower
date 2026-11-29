@@ -9,6 +9,8 @@ import OfferTradeCard from "@/Components/TradePageComponents/OfferTradeCard.vue"
 import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
 import cloneDeep from "lodash.clonedeep";
+import {OfferCollection} from "@/firebase/OfferCollection.js";
+import {Offer} from "@/models/Offer.js";
 
 
 export default {
@@ -43,9 +45,8 @@ export default {
   methods: {
     handleSearch(searchParams) {
       console.log(searchParams)
-
+      searchParams.user = this.authUser
       TradeCardCollection.getSearchQuerySnapshot(cloneDeep(searchParams), this.results).then(() => {
-
         this.$refs.pageTab.tabNumber = 2;
       });
 
@@ -61,6 +62,15 @@ export default {
       await TradeCardListsCollection.getTradeCardLists(this.tradeCardToView);
       this.$refs.pageTab.tabNumber = 3;
     },
+    handleOffer(offer) {
+      if (this.authUser?.uid === false) {
+        console.log('not signed in, fire sign in modal')
+      }
+      else {
+        OfferCollection.submitOffer(new Offer(offer));
+      }
+
+    }
 
   }
 
@@ -103,7 +113,7 @@ export default {
           </button>
           <div class="row justify-content-center">
 
-            <offer-trade-card @submit-offer="offers.push($event)" :user-pokemon-list="pokemonList" class="col-12 col-6-sm pt-2" :isNew="false" :pokemon-list-api="pokemonListApi" :pokemon-list="pokemonList"
+            <offer-trade-card @submit-offer="handleOffer($event)" :user-pokemon-list="pokemonList" class="col-12 col-6-sm pt-2" :isNew="false" :pokemon-list-api="pokemonListApi" :pokemon-list="pokemonList"
                         :existing-trade-card="tradeCardToView">
 
             </offer-trade-card>

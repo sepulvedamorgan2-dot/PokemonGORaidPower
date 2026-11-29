@@ -12,6 +12,7 @@ import {auth, db} from "@/firebase/index.js";
 import {User} from "@/models/User.js";
 import {PokelistCollection} from "@/firebase/PokelistCollection.js";
 import {UserCollection as PokelisCollection, UserCollection} from "@/firebase/UserCollection.js";
+import {OfferCollection} from "@/firebase/OfferCollection.js";
 
 export default {
   name: "App",
@@ -33,37 +34,6 @@ export default {
   },
   mounted: async function () {
     this.pokemonListAPI = await GameDataApi.fetchPokemonListApi();
-    // this.pokemonList = DataFactory.fetchPokemonList();
-
-    // this.pokemonTeamList = DataFactory.fetchPokemonTeamList(this.pokemonList);
-    // this.tradeCardList = DataFactory.fetchTradeCardList()
-
-
-  },
-
-  watch: {
-    pokemonList: {
-      handler: function () {
-        // DataFactory.savePokemonList(this.pokemonList)
-        // GameDataApi.fetchSinglePokemon({
-        //   pokemonId: 1,
-        //   image: `https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm1.cJAN_2020_NOEVOLVE.s.icon.png`,
-        //   name: 'Bulbasaur',
-        // })
-
-
-      }, deep: true
-    },
-    pokemonTeamList: {
-      handler: function () {
-        DataFactory.savePokemonTeamList(this.pokemonTeamList)
-      }, deep: true
-    },
-    tradeCardList: {
-      handler: function () {
-        DataFactory.saveTradeCardList(this.tradeCardList)
-      }, deep: true
-    },
   },
   methods: {
     async login() {
@@ -105,6 +75,7 @@ export default {
           });
     }
   }, async created() {
+    console.log(this.user)
     onAuthStateChanged(auth, firebaseUser => {
       if (firebaseUser) {
         console.log('User is signed in:', firebaseUser);
@@ -116,11 +87,11 @@ export default {
               } else {
                 console.log('User does not exist in Firestore. Creating a new user document.');
                 const newUser = new User({
-                  displayName: 'insertName',
-                  friendshipCode: 'insertCode',
+                  displayName: null,
+                  friendshipCode: null,
                   socialMedia: {
-                    reddit: 'insertReddit',
-                    discord: 'insertDiscord',
+                    reddit: null,
+                    discord: null,
                   }
                 })
                 newUser.uid = firebaseUser.uid;
@@ -139,12 +110,13 @@ export default {
               UserCollection.syncUser(firebaseUser.uid, this.user)
             }).then(() => {
              PokelistCollection.getSnapShot(this.pokemonList, this.user)
+              OfferCollection.getUserOnlyOffersSnapshot(this.offers, this.user)
             }).catch(error => {
               console.error('Error synchronizing user data with Firestore:', error);
             });
       } else {
         console.log('No user is signed in.');
-        this.user = new User(false);
+        this.user = new User({uid: false})
         this.pokemonList.items = []
       }
 
@@ -155,6 +127,7 @@ export default {
     return {
       authUser: computed(() => this.user),
       pokemonList: computed(() => this.pokemonList),
+      offers: computed(() => this.offers),
     }
   }
 }
