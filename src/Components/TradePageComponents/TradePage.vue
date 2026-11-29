@@ -6,9 +6,16 @@ import PageTabs from "@/Components/TradePageComponents/PageTabs.vue";
 import TradeCard from "@/Components/TradePageComponents/TradeCard.vue";
 import {VueDraggable} from "vue-draggable-plus";
 import SimpleTradeCard from "@/Components/TradePageComponents/SimpleTradeCard.vue";
+import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
+import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
 
 export default {
   name: 'TradePage',
+  computed: {
+    TradeCardCollection() {
+      return TradeCardCollection
+    }
+  },
 
   components: {
     SimpleTradeCard,
@@ -31,6 +38,31 @@ export default {
     tradeCardList: {type: Array, required: true},
 
   },
+  inject: {
+    authUser: {
+      default: null
+    },
+
+  }, created() {
+    TradeCardCollection.syncTradeCards(this.tradeCardList, this.authUser);
+  }, methods: {
+    addTradeCard(tradeCard) {
+      TradeCardCollection.addTradeCard(tradeCard, this.authUser).then((what) => {
+        console.log('Trade card added to Firestore:', what);
+        TradeCardListsCollection.setTradeCardLists(tradeCard, what)
+      })
+      this.$refs.pageTab.tabNumber = 1
+    }, async openTradeCard(tradeCard) {
+      this.tradeCardToEdit = tradeCard;
+      await TradeCardListsCollection.getTradeCardLists(this.tradeCardToEdit);
+      console.log('Trade card to edit:', this.tradeCardToEdit);
+      this.$refs.pageTab.tabNumber = 3;
+    },
+    handleDelete(tradeCard){
+      this.$refs.pageTab.tabNumber = 1;
+      TradeCardCollection.deleteTradeCard(this.tradeCardToEdit);
+    }
+  }
 
 
 }
@@ -53,7 +85,7 @@ export default {
       <vue-draggable  :delay="100" :delay-on-touch-only="true"
                      :force-fallback="true" draggable=".draggable" v-model="tradeCardList.items"  class="row  g-2">
 
-          <simple-trade-card :haveFlightInfo="false" class="col-12 force-hover  draggable col-md-6" v-on:click="$refs.pageTab.tabNumber = 3; tradeCardToEdit = tradeCard " v-for="tradeCard in tradeCardList.items" :key="tradeCard.id" :trade-card="tradeCard" >
+          <simple-trade-card :haveFlightInfo="false" class="col-12 force-hover  draggable col-md-6" v-on:click="openTradeCard(tradeCard)" v-for="tradeCard in tradeCardList.items" :key="tradeCard.id" :trade-card="tradeCard" >
           </simple-trade-card>
 
         <div v-on:click="$refs.pageTab.tabNumber = 2" v-if="tradeCardList.items.length === 0"
@@ -77,14 +109,14 @@ export default {
       <button class="btn btn-primary rounded-pill mb-2" v-on:click="$refs.pageTab.tabNumber = 1">Back</button>
     <keep-alive>
       <trade-card
-          @add-trade-card="tradeCardList.add($event); tradeCardToEdit = tradeCardList.items[tradeCardList.items.length - 1]; $refs.pageTab.tabNumber = 1"
+          @add-trade-card="addTradeCard($event)"
           :pokemon-list="pokemonList" :pokemon-list-api="pokemonListApi" :is-new=true></trade-card>
     </keep-alive>
     </template>
     <template #pageThree>
       <div v-if="tradeCardToEdit">
         <button class="btn btn-primary rounded-pill mb-2" v-on:click="$refs.pageTab.tabNumber = 1">Back</button>
-        <trade-card @delete-item="$refs.pageTab.tabNumber = 1; tradeCardList.remove($event); "
+        <trade-card @delete-item="handleDelete(tradeCardToEdit)"
                     @return-home="$refs.pageTab.tabNumber = 1; tradeCardToEdit = null;"
                     :pokemon-list="pokemonList" :existing-trade-card="tradeCardToEdit"
                     :pokemon-list-api="pokemonListApi" :is-new=false></trade-card>

@@ -1,6 +1,8 @@
 import cloneDeep from "lodash.clonedeep";
 import {PokemonList} from "@/models/PokemonList.js";
 import GameDataApi from "@/models/factories/GameDataApi.js";
+import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
+import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
 
 
 /**
@@ -100,7 +102,7 @@ export function TradeCard(data = {}) {
         return cloneDeep(this);
     }
 
-    this.saveCardChanges = function(sourceCard) {
+    this.saveCardChanges = function(sourceCard, previousCard) {
         if (!sourceCard) return;
 
         this.title = sourceCard.title ?? this.title;
@@ -116,16 +118,24 @@ export function TradeCard(data = {}) {
         this.wantOptions = sourceCard.wantOptions ?? this.wantOptions;
         this.allowCustomOffers = sourceCard.allowCustomOffers ?? this.allowCustomOffers;
         this.assignFeaturedPokemon();
+        TradeCardCollection.updateTradeCard(this).then(() => {
+
+            TradeCardListsCollection.updateTradeCardList(this, previousCard).then(() => {
+                console.log("Trade card and lists updated successfully.");
+            }).catch((error) => {
+                console.error("Error updating trade card lists: ", error);
+            });
+        })
     }
     this.addHaveList = async function (pokemon) {
         if (pokemon?.tradeDetails?.tags) {
-            this.haveList.addSinglePokemon(pokemon);
+            this.haveList.addSinglePokemon(null, pokemon);
             this.assignFeaturedPokemon();
         } else {
             await GameDataApi.fetchSinglePokemon(pokemon)
                 .then(fetchedPokemon => {
                     if (fetchedPokemon) {
-                        this.haveList.addSinglePokemon(fetchedPokemon);
+                        this.haveList.addSinglePokemon(null, fetchedPokemon);
                         this.assignFeaturedPokemon();
                     } else {
                         console.error('Failed to fetch pokemon for have list:', pokemon);
@@ -136,16 +146,13 @@ export function TradeCard(data = {}) {
 
     }
     this.addWantedList = async function (pokemon) {
-
-        this.wantList.addSinglePokemon(pokemon);
+        this.wantList.addSinglePokemon(null, pokemon);
         this.assignFeaturedPokemon()
-
-
     }
 
     this.removeFromHaveList = function (pokemon) {
         if (pokemon?.id) {
-            this.haveList.remove(pokemon.id);
+            this.haveList.removeClientSide(pokemon);
         } else {
             this.haveList.removeByUID(pokemon?.pokemon?.uniquePokemonId);
         }
@@ -169,34 +176,37 @@ export function TradeCard(data = {}) {
             }
         }
     }
-}
-TradeCard.toFirestore = function () {
-    return {
-        ownerUid: this.ownerUid,
-        id: this.id,
-        title: this.title,
-        featuredPokemon: this.featuredPokemon,
-        allBackgrounds: this.allBackgrounds,
-        allTags: this.allTags,
-        allHaveImages: this.allHaveImages,
-        allWantImages: this.allWantImages,
-        allowCustomOffers: this.allowCustomOffers,
-        flyingOrRemote: this.flyingOrRemote,
-        haveList: this.haveList,
-        wantList: this.wantList,
-        haveOptions: {
-            canFly: this.haveOptions?.canFly ?? 'Can Fly',
-            trinketUsage: this.haveOptions?.trinketUsage ?? 'No Trinket',
-            guaranteedLuckies: this.haveOptions?.guaranteedLuckies ?? 'N/A'
-        },
-        wantOptions: {
-            trinketUsage: this.wantOptions?.trinketUsage ?? 'No Trinket',
-            tradeFriendship: this.wantOptions?.tradeFriendship ?? 'No Friendship Info',
-            mirrorTrades: this.wantOptions?.mirrorTrades ?? 'N/A',
-            guaranteedLuckies: this.wantOptions?.guaranteedLuckies ?? 'N/A'
+
+
+    this.toFirestore = function () {
+        return {
+            ownerUid: this.ownerUid,
+          
+            title: this.title,
+            featuredPokemon: this.featuredPokemon,
+            allBackgrounds: this.allBackgrounds,
+            allTags: this.allTags,
+            allHaveImages: this.allHaveImages,
+            allWantImages: this.allWantImages,
+            allowCustomOffers: this.allowCustomOffers,
+            flyingOrRemote: this.flyingOrRemote,
+            // haveList: this.haveList,
+            // wantList: this.wantList,
+            haveOptions: {
+                canFly: this.haveOptions?.canFly ?? 'Can Fly',
+                trinketUsage: this.haveOptions?.trinketUsage ?? 'No Trinket',
+                guaranteedLuckies: this.haveOptions?.guaranteedLuckies ?? 'N/A'
+            },
+            wantOptions: {
+                trinketUsage: this.wantOptions?.trinketUsage ?? 'No Trinket',
+                tradeFriendship: this.wantOptions?.tradeFriendship ?? 'No Friendship Info',
+                mirrorTrades: this.wantOptions?.mirrorTrades ?? 'N/A',
+                guaranteedLuckies: this.wantOptions?.guaranteedLuckies ?? 'N/A'
+            }
         }
     }
 }
+
 
 export const defaultHaveOptions = [
 

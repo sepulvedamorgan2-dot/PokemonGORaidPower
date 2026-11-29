@@ -148,7 +148,7 @@ export default {
         this.validation = true
         return false;
       }
-      this.existingTradeCard.saveCardChanges(this.tradeCard.getUnreffedClone());
+      this.existingTradeCard.saveCardChanges(this.tradeCard.getUnreffedClone(), this.existingTradeCard.getUnreffedClone());
       this.mode = 0;
     },
     returnNewPokemon() {
@@ -156,7 +156,7 @@ export default {
         items: [...this.pokemonList.items]
       });
       for (let pokemonInstance of this.tradeCard.haveList.items) {
-        this.pokemonListFiltered.remove(pokemonInstance.id);
+        this.pokemonListFiltered.removeClientSide(pokemonInstance.id);
       }
       if (this.pokemonListFiltered.items.length === 0) {
         this.warning = true;
@@ -176,16 +176,19 @@ export default {
   }
   ,
   mounted() {
+
+  }
+  ,
+  created() {
     if (this.isNew) {
       this.mode = 1
     } else {
       this.mode = 0
     }
-
+    console.log(this.existingTradeCard)
     this.tradeCard = this.existingTradeCard ? this.existingTradeCard.getUnreffedClone() : new TradeCard();
     this.returnNewPokemon()
   }
-  ,
 
 
 }

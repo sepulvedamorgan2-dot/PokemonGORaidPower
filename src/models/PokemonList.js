@@ -50,8 +50,11 @@ export function PokemonList(initialList = []) {
      * @param Pokemon the Pokémon to remove.
      */
     this.remove = function(pokemon, user) {
-
         PokelistCollection.deleteFromPokelist(pokemon, user);
+    }
+
+    this.removeClientSide = function(pokemon) {
+        this.items = this.items.filter(p => p.id !== pokemon.id);
     }
 
     this.update = function(pokemon, user) {
