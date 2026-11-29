@@ -58,48 +58,87 @@ export class TradeCardCollection {
         });
     }
 
-    static async getSearchQuerySnapshot(searchParams, resultsArray, ) {
+    static async getSearchQuerySnapshot(searchParams, resultsArray) {
         console.log(searchParams);
         resultsArray.splice(0, resultsArray.length);
 
+        const haveItems = searchParams.haveList ? Array.from(searchParams.haveList) : [];
+        const wantedItems = searchParams.wantedList ? Array.from(searchParams.wantedList) : [];
 
-        const [haveSnapshot, wantedSnapshot] = await Promise.all([
-            getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, searchParams.haveList, 'allHaveImages')),
-            getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, searchParams.wantedList, 'allWantImages'))
-        ]);
-        const combined = new Map()
-        haveSnapshot.forEach(doc => {
-            const tradeCard = new TradeCard(doc.data());
-            tradeCard.id = doc.id;
-            combined.set(tradeCard.id, tradeCard);
-        });
-        wantedSnapshot.forEach(doc => {
-            const tradeCard = new TradeCard(doc.data());
-            tradeCard.id = doc.id;
-            combined.set(tradeCard.id, tradeCard);
-        });
+        const queries = [];
+
+        if (haveItems.length > 0) {
+            queries.push(
+                getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, haveItems, 'allHaveImages'))
+            );
+        }
+
+        if (wantedItems.length > 0) {
+            queries.push(
+                getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, wantedItems, 'allWantImages'))
+            );
+        }
+
+        // Both lists are empty: run a single collection query with only the active filters
+        if (haveItems.length === 0 && wantedItems.length === 0) {
+            queries.push(
+                getDocs(TradeCardCollection.getQueryWithSearchParams(searchParams, [], null))
+            );
+        }
+
+        const snapshots = await Promise.all(queries);
+        const combined = new Map();
+
+        for (const snapshot of snapshots) {
+            snapshot.forEach(doc => {
+                const tradeCard = new TradeCard(doc.data());
+                tradeCard.id = doc.id;
+                combined.set(tradeCard.id, tradeCard);
+            });
+        }
 
         for (const tradeCard of combined.values()) {
             resultsArray.push(tradeCard);
         }
 
-
         return resultsArray;
     }
 
     static getQueryWithSearchParams(searchParams, listToSearch, fieldPath) {
-        console.log(listToSearch);
+        const filters = [where('status', '==', true)];
+
+        const items = listToSearch ? Array.from(listToSearch) : [];
+        if (items.length > 0 && fieldPath) {
+            filters.push(where(fieldPath, 'array-contains-any', items.slice(0, 30)));
+        }
+
+        const canFlyArr = searchParams.filters.canFly?.firebaseArray ?? [];
+        if (searchParams.filters.canFly !== FLY_TOGGLE_IMAGE_DEFAULT && canFlyArr.length > 0) {
+            filters.push(where('flyingOrRemote', 'in', canFlyArr.slice(0, 30)));
+        }
+
+        const trinketArr = searchParams.filters.useTrinket?.firebaseArray ?? [];
+        if (searchParams.filters.useTrinket !== TRINKET_TOGGLE_IMAGE_DEFAULT && trinketArr.length > 0) {
+            const slicedTrinket = trinketArr.slice(0, 30);
+            console.log(slicedTrinket);
+            filters.push(
+                or(
+                    where('wantOptions.trinketUsage.selected', 'in', slicedTrinket),
+                    where('haveOptions.trinketUsage.selected', 'in', slicedTrinket)
+                )
+            );
+
+        }
+
+        const isMirrorArr = searchParams.filters.isMirror?.firebaseArray ?? [];
+        if (searchParams.filters.isMirror !== MIRROR_TOGGLE_IMAGE_DEFAULT && isMirrorArr.length > 0) {
+            filters.push(where('wantOptions.mirrorTrades.selected', 'in', isMirrorArr.slice(0, 30)));
+        }
+
         return query(
             TradeCardCollection.getCollection(),
-            and(
-                where('status', '==', true),
-                or(
-                    where(fieldPath, 'array-contains-any', listToSearch.length > 0 ? Array.from(listToSearch) : [null]),
-                    where('flyingOrRemote', 'in', searchParams.filters.canFly.firebaseArray),
-                    where('wantOptions.trinketUsage', 'in', searchParams.filters.useTrinket.firebaseArray),
-                    where('haveOptions.trinketUsage', 'in', searchParams.filters.useTrinket.firebaseArray),
-                )
-            ))
+            and(...filters)
+        );
     }
 
 

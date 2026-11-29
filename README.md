@@ -3,6 +3,9 @@
 ## [6.6.2 (Nov 8th, 2026)]
 
 ## TODO
+#### create account form
+#### refinded searching (search to see if trade tag contains a set of tags defined in toggletradebuttons)
+#### offer functionality
 
 #### Make `HorizontalCardContainer` take a component as a cardstyle component as opposed to a string
 

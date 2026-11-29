@@ -1,6 +1,11 @@
 export const FLY_TOGGLE_IMAGE_ARRAY = [
     {
         src: '/Images/CanFlyImage.png',
+        value: 'All Trade Methods',
+        firebaseArray: null,
+    },
+    {
+        src: '/Images/CanFlyImage.png',
         value: 'Can Fly',
         firebaseArray: ['Can Fly', 'Cant Fly']
     }, {
@@ -17,9 +22,8 @@ export const FLY_TOGGLE_IMAGE_DEFAULT = FLY_TOGGLE_IMAGE_ARRAY[0]
 export const MIRROR_TOGGLE_IMAGE_ARRAY = [
     {
         src: '/Images/isNotMirror.png',
-        value: 'Not Mirror Trades',
-        firebaseArray: ['Mirror Trades', 'Not Mirror Trades']
-
+        value: 'Mirror/Not Mirror Trades',
+        firebaseArray: null
     },
     {
         src: '/Images/isMirror.png',
@@ -32,7 +36,7 @@ export const TRINKET_TOGGLE_IMAGE_ARRAY = [
     {
         src: '/Images/UseAnyTrinket.png',
         value: 'Any Trinket Usage',
-        firebaseArray: ['Your Trinket', 'My Trinket', 'Any Trinket Usage']
+        firebaseArray: null
     },
     {
         src: '/Images/UseTrinket.png',
