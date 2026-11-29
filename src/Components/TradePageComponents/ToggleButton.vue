@@ -11,23 +11,43 @@ export default {
     isEnabled: {type: Boolean, default: true},
   },
   data: function () {
-    return{
+    return {
       toggleIndex: 0,
       toggleQuantity: this.imageArray?.length
 
     }
   },
   methods: {
+    handleClick() {
+      if (this.isEnabled) {
+        this.toggleIndex = (this.toggleIndex + 1) % this.toggleQuantity
+      } else {
+        null
+      }
 
+      if (this.isEnabled) {
+        if (this.property?.value) {
+          this.$emit('emit-value', this.imageArray[this.toggleIndex])
+        } else {
+          this.$emit('emit-value', this.imageArray[this.toggleIndex].value)
+        }
+      }
+    }
   },
   mounted() {
-    if (this.property) {
+    if (this.property.value) {
+      this.toggleIndex = this.imageArray.findIndex(image => image.value === this.property.value);
+    } else {
       this.toggleIndex = this.imageArray.findIndex(image => image.value === this.property);
     }
   },
   watch: {
     property(newValue) {
-      this.toggleIndex = this.imageArray.findIndex(image => image.value === newValue);
+      if (newValue?.value) {
+        this.toggleIndex = this.imageArray.findIndex(image => image.value === newValue.value);
+      } else {
+        this.toggleIndex = this.imageArray.findIndex(image => image.value === newValue);
+      }
     }
   }
 
@@ -35,25 +55,27 @@ export default {
 </script>
 
 <template>
-  <div @click="isEnabled ? toggleIndex = (toggleIndex + 1) % toggleQuantity : null; isEnabled ? $emit('emitValue', imageArray[toggleIndex].value): null"  class="me-2">
-    <div class="text-center" v-for="image in imageArray"  :key="image.src">
-    <img
+  <div @click="handleClick()" class="me-2">
+    <div class="text-center" v-for="image in imageArray" :key="image.src">
+      <img
 
-         @click="isEnabled ? $emit('emitValue', image.value) : null"
-         v-show="toggleIndex === imageArray.indexOf(image)"
-         class="img-fluid rounded-4  border-width-togglee border-dark "
-         :src="image.src"
-         alt="">
-    <p class="pb-0 mb-0" style="font-size: 11px" v-show="toggleIndex === imageArray.indexOf(image)">{{ image.value }}</p>
+
+          v-show="toggleIndex === imageArray.indexOf(image)"
+          class="img-fluid rounded-4  border-width-togglee border-dark "
+          :src="image.src"
+          alt="">
+      <p class="pb-0 mb-0" style="font-size: 11px" v-show="toggleIndex === imageArray.indexOf(image)">{{
+          image.value
+        }}</p>
     </div>
 
   </div>
 </template>
 
 <style lang="css" scoped>
-  .border-width-togglee {
-    border: solid black;
-    border-width: .125rem;
-  }
+.border-width-togglee {
+  border: solid black;
+  border-width: .125rem;
+}
 
 </style>

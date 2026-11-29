@@ -45,8 +45,10 @@ export default {
       console.log(searchParams)
 
       TradeCardCollection.getSearchQuerySnapshot(cloneDeep(searchParams), this.results).then(() => {
+
         this.$refs.pageTab.tabNumber = 2;
       });
+
     },
     async searchNew() {
       TradeCardCollection.getRecentAppTradeCardsSnapshot(this.results).then(() => {
@@ -97,7 +99,7 @@ export default {
           </div>
         </template>
         <template #pageThree>
-          <button class="btn btn-primary mb-0  mt-3 rounded-4" v-on:click="$refs.pageTab.tabNumber = 1">Search Again
+          <button class="btn btn-primary mb-0  mt-3 rounded-4" v-on:click="$refs.pageTab.tabNumber = 2">Back
           </button>
           <div class="row justify-content-center">
 

@@ -1,39 +1,48 @@
 export const FLY_TOGGLE_IMAGE_ARRAY = [
     {
         src: '/Images/CanFlyImage.png',
-        value: 'Can Fly'
+        value: 'Can Fly',
+        firebaseArray: ['Can Fly', 'Cant Fly']
     }, {
         src: '/Images/CantFlyImageTwo.png',
-        value: 'Cant Fly'
+        value: 'Cant Fly',
+        firebaseArray: ['Cant Fly']
     },
     {
         src: '/Images/RemoteTradeImage.webp',
-        value: 'Remote Trade'
+        value: 'Remote Trade',
+        firebaseArray: ['Remote Trade']
     }]
 export const FLY_TOGGLE_IMAGE_DEFAULT = FLY_TOGGLE_IMAGE_ARRAY[0]
 export const MIRROR_TOGGLE_IMAGE_ARRAY = [
     {
         src: '/Images/isNotMirror.png',
-        value: 'Not Mirror Trades'
+        value: 'Not Mirror Trades',
+        firebaseArray: ['Mirror Trades', 'Not Mirror Trades']
+
     },
     {
         src: '/Images/isMirror.png',
-        value: 'Mirror Trades'
+        value: 'Mirror Trades',
+        firebaseArray: ['Mirror Trades']
     }
 ]
 export const MIRROR_TOGGLE_IMAGE_DEFAULT = MIRROR_TOGGLE_IMAGE_ARRAY[0]
 export const TRINKET_TOGGLE_IMAGE_ARRAY = [
     {
         src: '/Images/UseAnyTrinket.png',
-        value: 'Any Trinket Usage'
+        value: 'Any Trinket Usage',
+        firebaseArray: ['Your Trinket', 'My Trinket', 'Any Trinket Usage']
     },
     {
         src: '/Images/UseTrinket.png',
-        value: 'Your Trinket'
+        value: 'Your Trinket',
+        firebaseArray: ['Your Trinket']
     },
     {
         src: '/Images/UseTrinket.png',
-        value: 'My Trinket'
+        value: 'My Trinket',
+        firebaseArray: ['My Trinket']
     }
 ]
 export const TRINKET_TOGGLE_IMAGE_DEFAULT = TRINKET_TOGGLE_IMAGE_ARRAY[0]

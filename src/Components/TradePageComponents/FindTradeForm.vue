@@ -57,7 +57,18 @@ export default {
         canFly: Object.assign({}, FLY_TOGGLE_IMAGE_DEFAULT),
         isMirror: Object.assign({}, MIRROR_TOGGLE_IMAGE_DEFAULT),
         useTrinket: Object.assign({}, TRINKET_TOGGLE_IMAGE_DEFAULT)
+      },
+      defaultSearchParam: {
+        wantedSearchList: [],
+        haveSearchList: [],
+        toggleFilters: {
+          canFly: Object.assign({}, FLY_TOGGLE_IMAGE_DEFAULT),
+          isMirror: Object.assign({}, MIRROR_TOGGLE_IMAGE_DEFAULT),
+          useTrinket: Object.assign({}, TRINKET_TOGGLE_IMAGE_DEFAULT)
+        },
       }
+
+
 
     }
   },
@@ -77,13 +88,14 @@ export default {
       return FLY_TOGGLE_IMAGE_ARRAY
     },
     clearSearch() {
-      this.wantedSearchList = [];
-      this.haveSearchList = [];
-      this.toggleFilters = {
+      this.wantedList = [];
+      this.haveList = [];
+      this.filters = {
         canFly: structuredClone(FLY_TOGGLE_IMAGE_DEFAULT),
         isMirror: structuredClone(MIRROR_TOGGLE_IMAGE_DEFAULT),
         useTrinket: structuredClone(TRINKET_TOGGLE_IMAGE_DEFAULT),
       };
+
     },
     manageListClick(pokemonInstanceBoolean, list) {
 
@@ -101,12 +113,12 @@ export default {
       }
     },
     findTrade(){
-
       const searchParams = {
-        wantedList: this.wantedSearchList.map(pokemon => pokemon.pokemon.image),
-        haveList: this.haveSearchList.map(pokemon => pokemon.pokemon.image),
+        wantedList: this.wantedSearchList.map(pokemon => pokemon.pokemon.image.toLowerCase()),
+        haveList: this.haveSearchList.map(pokemon => pokemon.pokemon.image.toLowerCase()),
         filters: this.toggleFilters
       }
+
       this.$emit('search', searchParams);
     }
   },
@@ -163,8 +175,8 @@ export default {
               <label >
                 Flight Info
                 <toggle-button
-                    @emit-value="toggleFilters.canFly.value = $event"
-                    :property="toggleFilters.canFly.value"
+                    @emit-value="toggleFilters.canFly = $event"
+                    :property="toggleFilters.canFly"
                     :image-array="FLY_TOGGLE_IMAGE_ARRAY()"></toggle-button>
               </label>
             </div>
@@ -172,15 +184,15 @@ export default {
               <label>
                 Mirror Info
                 <toggle-button
-                    @emit-value="toggleFilters.isMirror.value = $event"
-                    :property="toggleFilters.isMirror.value"
+                    @emit-value="toggleFilters.isMirror = $event"
+                    :property="toggleFilters.isMirror"
                     :image-array="MIRROR_TOGGLE_IMAGE_ARRAY()"></toggle-button>
               </label>
             </div>
             <div class="col-4">
               <label>
                 Trinket Info
-                <toggle-button @emit-value="toggleFilters.useTrinket.value = $event" :property="toggleFilters.useTrinket.value"
+                <toggle-button @emit-value="toggleFilters.useTrinket = $event" :property="toggleFilters.useTrinket"
                                :image-array="TRINKET_TOGGLE_IMAGE_ARRAY()"></toggle-button>
               </label>
             </div>

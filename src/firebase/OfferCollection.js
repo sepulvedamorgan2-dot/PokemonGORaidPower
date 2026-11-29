@@ -8,7 +8,10 @@ class OfferCollection {
         return collection(db, OfferCollection.COLLECTION_NAME);
     }
     static userOnlyOffersQuery(user) {
-        return query(OfferCollection.getCollection(), where('playerIdArray', "array-contains", user.uid));
+        return query(OfferCollection.getCollection(),
+            where('playerIdArray', "array-contains", user.uid),
+            where('status', '==', true)
+        );
     }
     static getUserOnlyOffersSnapshot(offerList, user) {
         return onSnapshot(OfferCollection.userOnlyOffersQuery(user), (snapshot) => {
