@@ -42,9 +42,8 @@ export class TradeCardCollection {
         return query(TradeCardCollection.getCollection(),
             where('status', '==', true),
             limit(20),
-            orderBy('lastEdited', 'desc')
+            orderBy('lastEdited', 'desc'),
 
-            // where('ownerUid', '!=', user.uid)
 
         );
     }

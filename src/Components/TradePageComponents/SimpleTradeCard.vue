@@ -38,7 +38,7 @@ export default {
 
 <template>
 
-  <card-container :custom-title="true">
+  <card-container style="height: fit-content" :custom-title="true">
     <template v-slot:card-actions>
       <!--      <i class="bi bi-eye fs-3 "></i>-->
     </template>

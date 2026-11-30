@@ -7,10 +7,14 @@ import {PokemonList} from "@/models/PokemonList.js";
 import {onSnapshot} from "firebase/firestore";
 import pokeList from "@/views/PokeList.vue";
 import {auth} from "@/firebase/index.js";
+import {SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
 
 export default {
   name: "PokelistContainer",
   computed: {
+    SIGNED_IN_WITHOUT_CONTACT_INFO() {
+      return SIGNED_IN_WITHOUT_CONTACT_INFO
+    },
     pokeList() {
       return pokeList
     }
@@ -67,6 +71,9 @@ export default {
       default: null
     },
     profileSignInOffCanvas: {
+      default: null
+    },
+    determineUserAccess: {
       default: null
     }
   }
@@ -149,7 +156,7 @@ export default {
       <div v-else-if="!auth().currentUser?.uid" >
         <div class="d-flex flex-wrap py-3 border-top bg-light-subtle border-bottom" >
           <div style="height: 30vh" class="w-100 px-4  text-center align-content-center">
-           <a class="text-center text-typewater" @click="profileSignInOffCanvas" >Create an account or sign in to add Pokémon to your Inventory</a>
+           <a class="text-center text-typewater" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)" >Create an account or sign in to add Pokémon to your Inventory</a>
 
           </div>
         </div>

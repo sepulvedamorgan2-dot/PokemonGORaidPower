@@ -29,8 +29,26 @@ export function User(data) {
             socialMedia: this.socialMedia,
         };
     }
+    this.determineUserAccess = function () {
+        if (this.uid === false || this.uid === undefined || this.uid === null) {
+            return [NOT_SIGNED_IN];
+        }
+        for(const [key, value] of Object.entries(this.socialMedia)) {
+            if (value !== '' && value !== null && value !== undefined) {
+                return [SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
 
+            }
+        }
+        if (!(this.displayName === '') && !(this.displayName === '') && hasSocialLinked) {
+            return [SIGNED_IN_WITH_CONTACT_INFO, SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
+        }
+        return undefined;
+    }
 }
+export const NOT_SIGNED_IN = false
+export const SIGNED_IN_WITHOUT_CONTACT_INFO = undefined
+export const SIGNED_IN_WITH_CONTACT_INFO = true
+
 
 
 User.fromFirestore = function (snapshot, options) {

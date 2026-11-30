@@ -46,7 +46,23 @@ export default {
     },
     setProfileDetailsOffCanvas() {
       this.$refs.accountModal.openAccountDetails()
+    },
+    determineUserAccess(accessRequirement) {
+      if (this.user.determineUserAccess().includes(accessRequirement)) {
+        console.log('User has access to this feature.');
+        return true;
+      } else {
+        console.log('User does not have access to this feature.');
+        if (this.user?.uid === false) {
+          this.$refs.accountModal.openSignIn()
+        } else {
+          this.$refs.accountModal.openAccountDetails()
+        }
+        return false;
+      }
+
     }
+
   }, async created() {
     console.log(this.user)
     onAuthStateChanged(auth, firebaseUser => {
@@ -84,6 +100,7 @@ export default {
             }).then(() => {
              PokelistCollection.getSnapShot(this.pokemonList, this.user)
               OfferCollection.getUserOnlyOffersSnapshot(this.offers, this.user)
+              console.log(this.user.determineUserAccess())
             }).catch(error => {
               console.error('Error synchronizing user data with Firestore:', error);
             });
@@ -91,6 +108,8 @@ export default {
         console.log('No user is signed in.');
         this.user = new User({uid: false})
         this.pokemonList.items = []
+        console.log(this.user.determineUserAccess())
+
       }
 
     })
@@ -104,6 +123,7 @@ export default {
       test: computed(() => this.test),
       setProfileDetails: computed(() => this.setProfileDetailsOffCanvas),
       profileSignInOffCanvas: computed(() => this.profileSignInOffCanvas),
+      determineUserAccess: computed(() => this.determineUserAccess),
 
     }
   }

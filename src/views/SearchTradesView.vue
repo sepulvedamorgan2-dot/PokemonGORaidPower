@@ -11,6 +11,7 @@ import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
 import cloneDeep from "lodash.clonedeep";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
 import {Offer} from "@/models/Offer.js";
+import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
 
 
 export default {
@@ -40,6 +41,9 @@ export default {
     },
     pokemonList: {
       default: null
+    },
+    determineUserAccess: {
+      default: null
     }
   },
   methods: {
@@ -63,8 +67,8 @@ export default {
       this.$refs.pageTab.tabNumber = 3;
     },
     handleOffer(offer) {
-      if (this.authUser?.uid === false) {
-        console.log('not signed in, fire sign in modal')
+      if (!this.determineUserAccess()) {
+        return false;
       }
       else {
         OfferCollection.submitOffer(new Offer(offer));
@@ -100,7 +104,7 @@ export default {
 
           </div>
           <div class="row g-1">
-            <div v-for="tradeCard in results" class="col-12 force-hover  col-sm-6 col-lg-4">
+            <div v-show="tradeCard.ownerUid !== this.authUser?.uid" v-for="tradeCard in results" class="col-12 force-hover  col-sm-6 col-lg-4">
             <simple-trade-card  :haveFlightInfo="true"
                                v-on:click="openTradeCard(tradeCard)"
                                 :key="tradeCard.id" :trade-card="tradeCard">

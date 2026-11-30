@@ -42,32 +42,12 @@ export default {
   },
 
   methods: {
-    async copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        console.log("Text copied to clipboard");
-      } catch (err) {
-        console.error("Failed to copy: ", err);
-      }
-    },
-    getSocials(offer) {
-      const array = Object.entries(offer.offerCreator.socialMedia).map(([platform, handle]) => {
-        return {platform, handle};
-      });
-      array.push({platform: 'Friendship Code', handle: offer.offerCreator.friendshipCode});
-      return array;
-    },
 
   },
   inject: {
     authUser: {
       default: null,
     },
-    test: {
-      default: null
-    }
-
-
   },
 
 
@@ -75,7 +55,7 @@ export default {
 </script>
 
 <template>
-  <div @click="test()" class="container">
+  <div class="container">
     <div  class="row justify-content-center">
       <div class="col-12 col-lg-8 mt-3">
         <page-tabs :tab-array="['Received Offers', 'Outgoing Offers', 'Offer History']" ref="pageTab">

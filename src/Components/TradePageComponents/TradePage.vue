@@ -47,7 +47,7 @@ export default {
 
   }, async created() {
     await TradeCardCollection.syncTradeCards(this.tradeCardList, this.authUser)
-      this.loading = false
+    this.loading = false
   }, methods: {
     addTradeCard(tradeCard) {
       tradeCard.owner = this.authUser.toFireStore();
@@ -61,7 +61,7 @@ export default {
       await TradeCardListsCollection.getTradeCardLists(this.tradeCardToEdit);
       this.$refs.pageTab.tabNumber = 3;
     },
-    handleDelete(tradeCard){
+    handleDelete(tradeCard) {
       this.$refs.pageTab.tabNumber = 1;
       TradeCardCollection.deleteTradeCard(this.tradeCardToEdit);
     }
@@ -74,10 +74,11 @@ export default {
 
 <template>
 
-  <page-tabs ref="pageTab" >
+  <page-tabs ref="pageTab">
 
     <template #pageOne>
-      <div v-if="authUser?.uid" @click="$refs.pageTab.tabNumber = 2" class="position-fixed bottom-0 end-0 m-4" style="z-index: 1030;">
+      <div v-if="authUser?.uid" @click="$refs.pageTab.tabNumber = 2" class="position-fixed bottom-0 end-0 m-4"
+           style="z-index: 1030;">
         <button
             type="button"
             class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-lg"
@@ -89,37 +90,41 @@ export default {
         <p>Loading...</p>
       </div>
       <div v-else>
-      <vue-draggable  :delay="100" :delay-on-touch-only="true"
-                     :force-fallback="true" draggable=".draggable" v-model="tradeCardList.items"  class="row  g-2">
+        <vue-draggable :delay="100" :delay-on-touch-only="true"
+                       :force-fallback="true" draggable=".draggable" v-model="tradeCardList.items"
+                       class="row g-1">
+          <div class="col-12 force-hover  draggable col-md-6"  v-for="tradeCard in tradeCardList.items">
+            <simple-trade-card :haveFlightInfo="false"
+                               v-on:click="openTradeCard(tradeCard)"
+                               :key="tradeCard.id" :trade-card="tradeCard">
+            </simple-trade-card>
+          </div>
 
-          <simple-trade-card :haveFlightInfo="false" class="col-12 force-hover  draggable col-md-6" v-on:click="openTradeCard(tradeCard)" v-for="tradeCard in tradeCardList.items" :key="tradeCard.id" :trade-card="tradeCard" >
-          </simple-trade-card>
+          <div v-on:click="$refs.pageTab.tabNumber = 2" v-if="tradeCardList.items.length === 0"
+               class="col-12 force-hover col-md-6">
+            <card-container>
 
-        <div v-on:click="$refs.pageTab.tabNumber = 2" v-if="tradeCardList.items.length === 0"
-             class="col-12 force-hover col-md-6">
-          <card-container>
+              <template v-slot:card-body>
+                <div style="height: 200px" class="text-center justify-content-center align-items-center  d-flex">
+                  <div>
+                    <p class="mb-0">Create a Trade Card</p>
+                    <p class="mb-1"><i class="fs-2  bi bi-plus-circle"></i></p>
 
-            <template v-slot:card-body>
-              <div style="height: 200px" class="text-center justify-content-center align-items-center  d-flex">
-                <div>
-                  <p class="mb-0">Create a Trade Card</p>
-                  <p class="mb-1"><i class="fs-2  bi bi-plus-circle"></i></p>
-
+                  </div>
                 </div>
-              </div>
-            </template>
-          </card-container>
-        </div>
-      </vue-draggable>
+              </template>
+            </card-container>
+          </div>
+        </vue-draggable>
       </div>
     </template>
     <template #pageTwo>
       <button class="btn btn-primary rounded-pill mb-2" v-on:click="$refs.pageTab.tabNumber = 1">Back</button>
-    <keep-alive>
-      <trade-card
-          @add-trade-card="addTradeCard($event)"
-          :pokemon-list="pokemonList" :pokemon-list-api="pokemonListApi" :is-new=true></trade-card>
-    </keep-alive>
+      <keep-alive>
+        <trade-card
+            @add-trade-card="addTradeCard($event)"
+            :pokemon-list="pokemonList" :pokemon-list-api="pokemonListApi" :is-new=true></trade-card>
+      </keep-alive>
     </template>
     <template #pageThree>
       <div v-if="tradeCardToEdit">
