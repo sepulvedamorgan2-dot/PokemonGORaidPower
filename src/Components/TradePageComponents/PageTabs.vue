@@ -18,17 +18,15 @@
 
 <template>
   <div ref="pageTabs">
-    <div v-if="tabNumber === 1 " class="row g-2">
-      <p  v-for="tab in tabArray" v-on:click="tabNumber = tabArray.indexOf(tab) + 1"
-          :class="{
-              'col text-center btn mx-1': true,
-              'border-secondary bg-white rounded': tabArray.indexOf(tab) + 1 === tabNumber
-
-                }">{{ tab }}
-      </p>
-
+    <div v-if="tabArray" class="row g-1 pt-2">
+      <div v-for="tab in tabArray" v-on:click="tabNumber = tabArray.indexOf(tab) + 1" class="col-6 col-sm-4">
+        <button
+                :class="{'btn btn-primary w-100 h-100 rounded-1': tabNumber === tabArray.indexOf(tab) + 1,
+                    'btn btn-outline-primary w-100 h-100 rounded-1': tabNumber !== tabArray.indexOf(tab) + 1}">
+          {{ tab }}
+        </button>
+      </div>
     </div>
-
     <slot v-if="tabNumber=== 1" name="pageOne">
 
     </slot>

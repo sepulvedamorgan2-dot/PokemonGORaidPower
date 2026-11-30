@@ -1,0 +1,305 @@
+<script>
+
+import ModalContainer from "@/Components/Universal/Modal/ModalContainer.vue";
+import {User} from "@/models/User.js";
+import PageTabs from "@/Components/TradePageComponents/PageTabs.vue";
+import {createUserWithEmailAndPassword, signInWithEmailAndPassword} from "firebase/auth";
+import {auth} from "@/firebase/index.js";
+import {UserCollection} from "@/firebase/UserCollection.js";
+import cloneDeep from "lodash.clonedeep";
+
+export default {
+  name: "AccountModal",
+  components: {
+    PageTabs,
+    ModalContainer,
+  },
+  data: function () {
+    return {
+      username: '',
+      password: '',
+      confirmPassword: '',
+      errorMessages: [],
+      discordHandle: '',
+      redditHandle: '',
+      friendshipCode: '',
+      displayName: '',
+    }
+  },
+  props: {
+    user: {User, required: true},
+    loginReason: {String, required: false, default: 'send offers, post trade cards and more!'},
+  },
+  methods: {
+    async login() {
+      await signInWithEmailAndPassword(auth, this.username, this.password)
+          .then((userCredential) => {
+            // Signed in
+            const user = userCredential.user;
+            this.$refs.AccountModal.hideModal()
+            // this.$refs.accountPageTabs.tabNumber++
+          })
+          .catch((error) => {
+            const errorCode = error.code;
+            const errorMessage = error.message;
+            console.error('Error signing in:', errorCode, errorMessage);
+          });
+    },
+    async register() {
+      this.errorMessages = [];
+      if (this.password !== this.confirmPassword) {
+        this.errorMessages.push("Passwords do not match.");
+        return false;
+      }
+      createUserWithEmailAndPassword(auth, this.username, this.password)
+          .then((userCredential) => {
+            // Signed in
+            const user = userCredential.user;
+            console.log('User account created:', user);
+            this.errorMessages = []
+            this.$refs.accountPageTabs.tabNumber++;
+          })
+          .catch((error) => {
+            const errorCode = error.code;
+            const errorMessage = error.message;
+            console.error('Error creating account:', errorCode, errorMessage);
+          });
+    }, async setProfileDetails() {
+      this.errorMessages = [];
+      const base = this.user.toFireStore()
+      console.log(base)
+
+      const cleanedFriendCode = (this.friendshipCode ?? '').replace(/[\s-]+/g, '');
+      if (!/^\d{12}$/.test(cleanedFriendCode)) {
+        this.errorMessages.push("Friendship Code must be 12 digits");
+      }
+      base.friendshipCode = cleanedFriendCode;
+
+      if (this.displayName.length < 5) {
+        this.errorMessages.push("Display name must be between 5-12 characters");
+      }
+      base.friendshipCode = this.displayName;
+
+      const rawDiscord = (this.discordHandle ?? '').trim();
+      const rawReddit = (this.redditHandle ?? '').trim();
+      if (!rawDiscord && !rawReddit) {
+        this.errorMessages.push('Must include a contact method for trades');
+      } else {
+        if (rawDiscord) {
+          const normalizedDiscord = rawDiscord.replace(/^@/, '').toLowerCase();
+          const discordHandleOrLegacyRegex =
+              /^(?:(?!.*\.\.)(?!\.)[a-z0-9_.]{2,32}(?<!\.)|[^#\s@:]{2,32}#[0-9]{4})$/;
+
+          if (!discordHandleOrLegacyRegex.test(normalizedDiscord)) {
+            this.errorMessages.push('Discord handle invalid');
+          }
+          base.socialMedia.discord = normalizedDiscord;
+        }
+
+        if (rawReddit) {
+          const normalizedReddit = rawReddit
+              .replace(/^(?:\/?u\/|\/?r\/|@)/i, '')
+              .trim();
+          const redditUsernameRegex = /^[A-Za-z0-9_-]{3,20}$/;
+
+          if (!redditUsernameRegex.test(normalizedReddit)) {
+            this.errorMessages.push('Reddit Username Invalid');
+          }
+          base.socialMedia.reddit = normalizedReddit;
+        }
+      }
+
+      if(this.errorMessages.length > 0) {
+        return false;
+      }
+
+      console.log(new User(cloneDeep(base)))
+
+
+    }
+  },
+}
+</script>
+
+<template>
+  <div>
+    <teleport to="#app">
+      <modal-container title="Confirm Deletion" ref="AccountModal">
+        <template v-slot:header>
+          <!--          <div class="modal-header py-2 bg-primary">-->
+          <!--            <h5 class="modal-title text-white w-100 text-center ps-4 ">Account needed</h5>-->
+          <!--            <button type="button" class="btn-close" @click="$refs.AccountModal.hideModal()" aria-label="Close"></button>-->
+          <!--          </div>-->
+          <div></div>
+        </template>
+        <template v-slot:default>
+          <page-tabs ref="accountPageTabs">
+            <template #pageOne>
+
+              <div class="modal-body position-relative pt-4">
+                <button
+                    type="button"
+                    class="btn position-absolute top-0 end-0 m-2 p-2 text-dark fs-4 lh-1 border-0 bg-transparent"
+                    @click="$refs.AccountModal.hideModal()"
+                    aria-label="Close"
+                >
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+                <div class="pt-2 px-1">
+                  <div class="justify-content-center d-flex flex-column align-items-center">
+                    <img src="@/Images/demologo.png" alt="logo" class="img-fluid"
+                         style="width: 20vw; max-width: 100px;"/>
+                  </div>
+                  <p class="text-center " @click="$refs.accountPageTabs.tabNumber = 3" style="font-size: 17px">Log in to
+                    {{ loginReason }}</p>
+                </div>
+                <div>
+                  <form @submit.prevent="login">
+                    <div class="form-group mx-auto">
+                      <label class="form-label w-100">
+                        Email
+                        <input type="text" class="form-control rounded-1" v-model="username"/>
+                      </label>
+                      <label class="form-label w-100">
+                        Password
+                        <input type="password" class="form-control rounded-1" v-model="password"/>
+                      </label>
+                      <button class="btn-primary btn w-100 mt-1" type="submit">Log In</button>
+                      <div>
+                        <p class="text-center mt-3">
+                          Don't have an account? <a @click="$refs.accountPageTabs.tabNumber++">Register</a>
+                        </p>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </template>
+            <template v-slot:pageTwo>
+              <div class="modal-body position-relative pt-4">
+                <button
+                    type="button"
+                    class="btn position-absolute top-0 end-0 m-2 p-2 text-dark fs-4 lh-1 border-0 bg-transparent"
+                    @click="$refs.AccountModal.hideModal()"
+                    aria-label="Close"
+                >
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+                <div class="pt-2 px-1">
+                  <div class="justify-content-center d-flex flex-column align-items-center">
+                    <img src="@/Images/demologo.png" alt="logo" class="img-fluid"
+                         style="width: 20vw; max-width: 100px;"/>
+                  </div>
+                  <p class="text-center " style="font-size: 17px">Register for an account</p>
+                </div>
+                <div>
+                  <form @submit.prevent="register">
+                    <div class="form-group mx-auto">
+                      <label class="form-label w-100">
+                        Email
+                        <input type="text" class="form-control rounded-1" v-model="username"/>
+                      </label>
+                      <label class="form-label w-100">
+                        Password
+                        <input type="password" class="form-control rounded-1" v-model="password"/>
+                      </label>
+                      <label class="form-label w-100">
+                        Confirm Password
+                        <input type="password" class="form-control rounded-1" v-model="confirmPassword"/>
+                      </label>
+                      <div>
+                        <ul v-if="errorMessages.length" class="text-danger ps-1">
+                          <li style="list-style-type: none" v-for="(error, index) in errorMessages" :key="index">
+                            {{ error }}
+                          </li>
+                        </ul>
+                      </div>
+                      <button class="btn-primary btn w-100 mt-1" type="submit">Register</button>
+                      <div>
+                        <p class="text-center mt-3">
+                          Already have an account? <a @click="$refs.accountPageTabs.tabNumber--">Log in</a>
+                        </p>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </template>
+            <template #pageThree>
+              <div class="modal-body position-relative pt-4">
+                <button
+                    type="button"
+                    class="btn position-absolute top-0 end-0 m-2 p-2 text-dark fs-4 lh-1 border-0 bg-transparent"
+                    @click="$refs.AccountModal.hideModal()"
+                    aria-label="Close"
+                >
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+                <div class="pt-2 px-1">
+                  <!--                  <div class="justify-content-center d-flex flex-column align-items-center">-->
+                  <!--                    <img src="@/Images/demologo.png" alt="logo" class="img-fluid"-->
+                  <!--                         style="width: 20vw; max-width: 100px;"/>-->
+                  <!--                  </div>-->
+                  <!--                  <p class="text-center " style="font-size: 17px">Add game info and a contact method to enable trading.</p>-->
+                  <form @submit.prevent="setProfileDetails">
+                    <div class="form-group mx-auto">
+                      <!-- Always required game fields -->
+                      <label class="form-label w-100">
+                        In game username <span class="text-danger">*</span>
+                        <input required type="text" v-model="displayName" class="form-control rounded-1"/>
+                      </label>
+
+                      <label class="form-label w-100">
+                        Friendship Code <span class="text-danger">*</span>
+                        <input required type="text"
+                               v-model="friendshipCode" class="form-control rounded-1"/>
+                      </label>
+
+                      <!-- Social handles: at least 1 required -->
+                      <div class="border rounded-1 p-2 p-sm-3 mt-2 mb-3 bg-light-subtle">
+                        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-1">
+                          <span class="fw-semibold small">
+                            Social Contact <span class="text-danger">*</span>
+                          </span>
+                          <span class="badge text-bg-secondary fw-normal">At least 1 required</span>
+                        </div>
+                        <div class="form-text mt-1 mb-2">
+                          Needed so other players can message you to coordinate trades.
+                        </div>
+
+                        <label class="form-label w-100">
+                          Discord Handle
+                          <input type="text" v-model="discordHandle" class="form-control rounded-1"/>
+                        </label>
+
+                        <label class="form-label w-100 mb-0">
+                          Reddit Username
+                          <input type="text" v-model="redditHandle" class="form-control rounded-1"/>
+                        </label>
+
+                      </div>
+                      <ul v-if="errorMessages.length" class="text-danger ps-1">
+                        <li style="list-style-type: none; " v-for="(error, index) in errorMessages" :key="index">
+                          {{ error }}
+                        </li>
+                      </ul>
+                      <button class="btn-primary rounded-1 btn w-100 mt-1" type="submit">Save Profile</button>
+                      <button class="btn-secondary rounded-1 btn w-100 mt-1" @click="$refs.AccountModal.hideModal()" type="submit">Continue Later</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </template>
+          </page-tabs>
+        </template>
+        <template v-slot:footer>
+
+        </template>
+      </modal-container>
+    </teleport>
+  </div>
+</template>
+
+<style scoped>
+
+</style>

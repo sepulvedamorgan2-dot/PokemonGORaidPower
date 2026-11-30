@@ -230,7 +230,7 @@ export const defaultHaveOptions = [
         key: 'trinketUsage',
         optionsArray: [
             {selected: 'Any Trinket Usage', tagClass: 'd-none'},
-            {selected: 'My Trinket', tagClass: 'tertiary'}
+            {selected: 'Trinket', tagClass: 'tertiary'}
         ],
     },
     {

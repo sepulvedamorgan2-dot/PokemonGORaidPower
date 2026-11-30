@@ -30,4 +30,9 @@ export class UserCollection {
         });
     }
 
+    static updateUser(user){
+        const userDocRef = UserCollection.getUserDoc(user.uid);
+        return setDoc(userDocRef, user.toFireStore(), {merge: true});
+    }
+
     }

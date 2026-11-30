@@ -8,6 +8,7 @@ const COLLECTION_NAME = 'users';
 export function User(data) {
     this.uid = data.uid ?? '';
     this._path = data._path ?? '';
+    this.flyingCapability = data.flyingCapability ?? false;
     this.displayName = data.displayName ?? '';
     this.friendshipCode = data.friendshipCode ?? '';
     this.socialMedia = data.socialMedia ?? {
@@ -21,6 +22,7 @@ export function User(data) {
 
     this.toFireStore = function () {
         return {
+            flyingCapability: this.flyingCapability,
             uid: this.uid,
             displayName: this.displayName,
             friendshipCode: this.friendshipCode,

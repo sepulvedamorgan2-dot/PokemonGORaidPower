@@ -13,10 +13,15 @@ import {User} from "@/models/User.js";
 import {PokelistCollection} from "@/firebase/PokelistCollection.js";
 import {UserCollection as PokelisCollection, UserCollection} from "@/firebase/UserCollection.js";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
+import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
+import confirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
+import AccountModal from "@/Components/Universal/Modal/AccountModal.vue";
 
 export default {
   name: "App",
   components: {
+    AccountModal,
+    ConfirmDeleteModal,
     NavbarMain,
   },
   data: function () {
@@ -36,18 +41,8 @@ export default {
     this.pokemonListAPI = await GameDataApi.fetchPokemonListApi();
   },
   methods: {
-    async login() {
-      await signInWithEmailAndPassword(auth, this.username, this.password)
-          .then((userCredential) => {
-            // Signed in
-            const user = userCredential.user;
-            console.log('User signed in:', user);
-          })
-          .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            console.error('Error signing in:', errorCode, errorMessage);
-          });
+    test() {
+      this.$refs.accountModal.$refs.AccountModal.openModal()
     },
     async signOut() {
       await auth.signOut()
@@ -60,20 +55,6 @@ export default {
             console.error('Error signing out:', error);
           });
     },
-    createAcc() {
-      createUserWithEmailAndPassword(auth, this.username, this.password)
-          .then((userCredential) => {
-            // Signed in
-            const user = userCredential.user;
-            console.log('User account created:', user);
-
-          })
-          .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            console.error('Error creating account:', errorCode, errorMessage);
-          });
-    }
   }, async created() {
     console.log(this.user)
     onAuthStateChanged(auth, firebaseUser => {
@@ -128,6 +109,7 @@ export default {
       authUser: computed(() => this.user),
       pokemonList: computed(() => this.pokemonList),
       offers: computed(() => this.offers),
+      test: computed(() => this.test)
     }
   }
 }
@@ -137,6 +119,7 @@ export default {
 <template>
   <NavbarMain pageTitle="Pokemon Go Raid Power"/>
   <div>
+    <account-modal :user="user" ref="accountModal"></account-modal>
     <form action="">
       <label for="email">
         <input v-model="username" type="text" placeholder="email">

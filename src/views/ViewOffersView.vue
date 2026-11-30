@@ -7,11 +7,15 @@ import PageTabs from "@/Components/TradePageComponents/PageTabs.vue";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
 import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
 import OfferCard from "@/Components/OfferPageComponents/OfferCard.vue";
+import confirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 
 
 export default {
   name: 'ViewOffersView',
   computed: {
+    confirmDeleteModal() {
+      return confirmDeleteModal
+    },
     OfferCollection() {
       return OfferCollection
     }
@@ -52,12 +56,17 @@ export default {
       });
       array.push({platform: 'Friendship Code', handle: offer.offerCreator.friendshipCode});
       return array;
-    }
+    },
+
   },
   inject: {
     authUser: {
-      default: null
+      default: null,
     },
+    test: {
+      default: null
+    }
+
 
   },
 
@@ -66,33 +75,17 @@ export default {
 </script>
 
 <template>
-  <div class="container">
-    <div class="row justify-content-center">
+  <div @click="test()" class="container">
+    <div  class="row justify-content-center">
       <div class="col-12 col-lg-8 mt-3">
-        <page-tabs ref="pageTab">
+        <page-tabs :tab-array="['Received Offers', 'Outgoing Offers', 'Offer History']" ref="pageTab">
           <template #pageOne>
-            <div class="row g-1 pt-2">
-              <div class="col-6 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 1" class="btn btn-primary w-100 h-100 rounded-1">
-                  Received Offers
-                </button>
-              </div>
-              <div class="col-6 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 2" class="btn btn-outline-primary w-100 h-100 rounded-1">Outgoing
-                  Offers
-                </button>
-              </div>
-              <div class="col-12 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 3" class="btn btn-outline-primary w-100 h-100 rounded-1">Offer History
-                </button>
-              </div>
-            </div>
             <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2"  v-show="offer.cardCreator.uid === authUser.uid && (offer.status === 'Pending' || offer.status === 'Accepted')"  :offer="offer">
               <div v-if="offer.status === 'Pending'" class="d-flex pt-2">
-                <button v-on:click="OfferCollection.setOfferDeclined(offer)" class="btn btn-outline-danger">
+                <button v-on:click="OfferCollection.setOfferDeclined(offer)" class="col-6 btn btn-outline-danger">
                   Decline
                 </button>
-                <button v-on:click="OfferCollection.setOfferAccepted(offer)" class="btn btn-success ms-1">Accept
+                <button v-on:click="OfferCollection.setOfferAccepted(offer)" class="col-6  btn btn-success ms-1">Accept
                   Offer
                 </button>
               </div>
@@ -112,22 +105,7 @@ export default {
             </offer-card>
           </template>
           <template #pageTwo>
-            <div class="row g-1">
-              <div class="col-6 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 1" class="btn btn-outline-primary w-100 h-100 rounded-1">
-                  Received Offers
-                </button>
-              </div>
-              <div class="col-6 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 2" class="btn btn-primary w-100 h-100 rounded-1">Outgoing
-                  Offers
-                </button>
-              </div>
-              <div class="col-12 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 3" class="btn btn-outline-primary w-100 h-100 rounded-1">Offer History
-                </button>
-              </div>
-            </div>
+
             <div class="row g-1">
               <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2"  v-show="offer.offerCreator.uid === authUser.uid && (offer.status === 'Pending' || offer.status === 'Accepted')"  :offer="offer">
                 <div v-if="offer.status === 'Pending'" class="d-flex pt-2">
@@ -145,26 +123,15 @@ export default {
             </div>
           </template>
           <template #pageThree>
-            <div class="row g-1 ">
-              <div class="col-6 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 1" class="btn btn-outline-primary  w-100 h-100 rounded-1">
-                  Received Offers
-                </button>
-              </div>
-              <div class="col-6 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 2" class="btn btn-outline-primary w-100 h-100 rounded-1">Outgoing
-                  Offers
-                </button>
-              </div>
-              <div class="col-12 col-sm-4">
-                <button @click="$refs.pageTab.tabNumber = 3" class="btn btn-primary w-100 h-100 rounded-1">Offer History
-                </button>
-              </div>
-            </div>
+
             <div class="row g-1">
               <offer-card :offer="offer" v-for="offer in offers" class="col-12 col-md-6 pt-2"  v-show="offer.status === 'Declined' || offer.status === 'Completed'">
                 <div v-if="offer.status === 'Declined'" class="d-flex pt-2">
-                  <button v-on:click="OfferCollection.setOfferPending(offer)" class="btn btn-outline-danger">
+
+                  <button v-on:click="OfferCollection.deleteOffer(offer)" class=" col-6 btn btn-outline-danger">
+                    Delete Offer
+                  </button>
+                  <button v-if="authUser.uid === offer.cardCreator.uid" v-on:click="OfferCollection.setOfferPending(offer)" class="col-6  ms-1 btn btn-success">
                     Revoke Decline
                   </button>
                 </div>

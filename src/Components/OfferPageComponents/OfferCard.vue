@@ -7,7 +7,8 @@ export default {
   computed: {
     OfferCollection() {
       return OfferCollection
-    }
+    },
+
   },
   components: {PokemonTradeImage},
   props: {
@@ -41,6 +42,23 @@ export default {
       });
       array.push({platform: 'Friendship Code', handle: offer.cardCreator.friendshipCode});
       return array;
+    },
+    getBadgeClass(status) {
+      let baseClass = 'badge rounded-pill border px-2 py-1 ';
+      switch (status) {
+        case 'Pending':
+          baseClass += 'bg-typewater text-white';
+          return baseClass;
+        case 'Accepted':
+          baseClass += 'bg-success text-white';
+          return baseClass;
+        case 'Declined':
+          baseClass += 'bg-danger text-white';
+          return baseClass;
+        case 'Completed':
+          baseClass += 'bg-success text-white';
+          return baseClass;
+      }
     }
   },
 
@@ -55,15 +73,29 @@ export default {
         <div class="card-body">
           <div>
             <h2>{{ offer.title }}</h2>
-            <p class="card-text mb-1">Status: {{ offer.status }}</p>
+            <p class="card-text mb-1">Status: <span :class="getBadgeClass(offer.status)">{{ offer.status }}</span></p>
             <div v-if="authUser.uid === offer.cardCreator.uid">
               <h5>You Receive {{ offer.offerCreator.displayName }}'s:</h5>
+              <div class="mb-1">
+                <h4 v-for="option in offer.wantOptions" :class="{
+                ['bg-'+option.tagClass]: option.tagClass !== 'd-none',
+                'd-none': option.tagClass === 'd-none',}" class="col-auto badge me-1 mb-1 ">
+                  {{ option.selected }}
+                </h4>
+              </div>
               <div class="row pb-1">
                 <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"
                                      v-for="pokemon in offer.cardCreatorReceives"
                                      class="col-4"></pokemon-trade-image>
               </div>
-              <h5>You Give: </h5>
+              <h5 class="mb-0">You Give: </h5>
+              <div class="mb-1">
+                <h4 v-for="option in offer.haveOptions" :class="{
+                ['bg-'+option.tagClass]: option.tagClass !== 'd-none',
+                'd-none': option.tagClass === 'd-none',}" class="col-auto badge me-1 mb-1 ">
+                  {{ option.selected }}
+                </h4>
+              </div>
               <div class="row">
                 <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"
                                      v-for="pokemon in offer.offerCreatorReceives"
@@ -71,13 +103,27 @@ export default {
               </div>
             </div>
             <div v-if="authUser.uid === offer.offerCreator.uid">
-              <h5>You Receive {{ offer.cardCreator.displayName }}'s:</h5>
+              <h5 class="mb-0">You Receive {{ offer.cardCreator.displayName }}'s:</h5>
+              <div class="mb-1">
+                <h4 v-for="option in offer.haveOptions" :class="{
+                ['bg-'+option.tagClass]: option.tagClass !== 'd-none',
+                'd-none': option.tagClass === 'd-none',}" class="col-auto badge me-1 mb-1 ">
+                  {{ option.selected }}
+                </h4>
+              </div>
               <div class="row pb-1">
                 <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"
                                      v-for="pokemon in offer.offerCreatorReceives"
                                      class="col-4"></pokemon-trade-image>
               </div>
-              <h5>You Give: </h5>
+              <h5 class="mb-0">You Give: </h5>
+              <div class="mb-1">
+                <h4 v-for="option in offer.wantOptions" :class="{
+                ['bg-'+option.tagClass]: option.tagClass !== 'd-none',
+                'd-none': option.tagClass === 'd-none',}" class="col-auto badge me-1 mb-1 ">
+                  {{ option.selected }}
+                </h4>
+              </div>
               <div class="row">
                 <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"
                                      v-for="pokemon in offer.cardCreatorReceives"

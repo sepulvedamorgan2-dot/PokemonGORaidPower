@@ -36,7 +36,10 @@ export default {
     }
 
   }, mounted() {
-    this.bsModal = new Modal(this.$refs.modal);
+    this.bsModal = new Modal(this.$refs.modal, {
+      backdrop: 'static',
+      keyboard: false,
+    })
   },
 
   computed: {},
@@ -44,18 +47,20 @@ export default {
 </script>
 
 <template>
-  <div ref="modal" class="modal fade" :aria-labelledby="this.id" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
+  <div ref="modal" class="modal fade " :aria-labelledby="this.id" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-center text-white">
-          <h5 class="modal-title">{{ title }}</h5>
-        </div>
-        <div class="modal-body">
+        <slot name="header">
+          <div class="modal-header bg-primary text-center text-white">
+            <h5 class="modal-title">{{ title }}</h5>
+          </div>
+        </slot>
+
           <slot name="default"></slot>
-        </div>
-        <div class="modal-footer">
+
+
           <slot name="footer"></slot>
-        </div>
+
 
       </div>
     </div>
