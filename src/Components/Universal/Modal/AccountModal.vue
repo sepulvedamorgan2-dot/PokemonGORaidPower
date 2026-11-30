@@ -20,17 +20,25 @@ export default {
       password: '',
       confirmPassword: '',
       errorMessages: [],
-      discordHandle: '',
-      redditHandle: '',
-      friendshipCode: '',
-      displayName: '',
+      // discordHandle: '',
+      // redditHandle: '',
+      // friendshipCode: '',
+      // displayName: '',
     }
   },
   props: {
     user: {User, required: true},
-    loginReason: {String, required: false, default: 'send offers, post trade cards and more!'},
+    loginReason: {String, required: false, default: 'send trade offers, post trade cards and more!'},
   },
   methods: {
+    openSignIn(){
+      this.$refs.accountPageTabs.tabNumber = 1;
+      this.$refs.AccountModal.openModal();
+    },
+    openAccountDetails(){
+      this.$refs.accountPageTabs.tabNumber = 3;
+      this.$refs.AccountModal.openModal();
+    },
     async login() {
       await signInWithEmailAndPassword(auth, this.username, this.password)
           .then((userCredential) => {
@@ -69,19 +77,19 @@ export default {
       const base = this.user.toFireStore()
       console.log(base)
 
-      const cleanedFriendCode = (this.friendshipCode ?? '').replace(/[\s-]+/g, '');
+      const cleanedFriendCode = (this.user.friendshipCode ?? '').replace(/[\s-]+/g, '');
       if (!/^\d{12}$/.test(cleanedFriendCode)) {
         this.errorMessages.push("Friendship Code must be 12 digits");
       }
       base.friendshipCode = cleanedFriendCode;
 
-      if (this.displayName.length < 5) {
+      if (this.user.displayName.length < 5) {
         this.errorMessages.push("Display name must be between 5-12 characters");
       }
-      base.friendshipCode = this.displayName;
+      base.displayName = this.user.displayName;
 
-      const rawDiscord = (this.discordHandle ?? '').trim();
-      const rawReddit = (this.redditHandle ?? '').trim();
+      const rawDiscord = (this.user.socialMedia.discord ?? '').trim();
+      const rawReddit = (this.user.socialMedia.reddit ?? '').trim();
       if (!rawDiscord && !rawReddit) {
         this.errorMessages.push('Must include a contact method for trades');
       } else {
@@ -114,7 +122,11 @@ export default {
       }
 
       console.log(new User(cloneDeep(base)))
-
+      UserCollection.updateUser(new User(cloneDeep(base))).then(() => {
+        console.log('userupdated')
+      })
+    },
+    mounted() {
 
     }
   },
@@ -167,7 +179,7 @@ export default {
                       <button class="btn-primary btn w-100 mt-1" type="submit">Log In</button>
                       <div>
                         <p class="text-center mt-3">
-                          Don't have an account? <a @click="$refs.accountPageTabs.tabNumber++">Register</a>
+                          Don't have an account? <a class="text-decoration-underline text-typewater force-hover" @click="$refs.accountPageTabs.tabNumber++">Register</a>
                         </p>
                       </div>
                     </div>
@@ -217,7 +229,7 @@ export default {
                       <button class="btn-primary btn w-100 mt-1" type="submit">Register</button>
                       <div>
                         <p class="text-center mt-3">
-                          Already have an account? <a @click="$refs.accountPageTabs.tabNumber--">Log in</a>
+                          Already have an account? <a class="text-decoration-underline text-typewater force-hover" @click="$refs.accountPageTabs.tabNumber--">Log in</a>
                         </p>
                       </div>
                     </div>
@@ -246,13 +258,13 @@ export default {
                       <!-- Always required game fields -->
                       <label class="form-label w-100">
                         In game username <span class="text-danger">*</span>
-                        <input required type="text" v-model="displayName" class="form-control rounded-1"/>
+                        <input required type="text" v-model="user.displayName" class="form-control rounded-1"/>
                       </label>
 
                       <label class="form-label w-100">
                         Friendship Code <span class="text-danger">*</span>
                         <input required type="text"
-                               v-model="friendshipCode" class="form-control rounded-1"/>
+                               v-model="user.friendshipCode" class="form-control rounded-1"/>
                       </label>
 
                       <!-- Social handles: at least 1 required -->
@@ -269,12 +281,12 @@ export default {
 
                         <label class="form-label w-100">
                           Discord Handle
-                          <input type="text" v-model="discordHandle" class="form-control rounded-1"/>
+                          <input type="text" v-model="user.socialMedia.discord" class="form-control rounded-1"/>
                         </label>
 
                         <label class="form-label w-100 mb-0">
                           Reddit Username
-                          <input type="text" v-model="redditHandle" class="form-control rounded-1"/>
+                          <input type="text" v-model="user.socialMedia.reddit" class="form-control rounded-1"/>
                         </label>
 
                       </div>

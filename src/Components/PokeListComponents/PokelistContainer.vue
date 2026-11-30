@@ -65,6 +65,9 @@ export default {
   inject: {
     authUser: {
       default: null
+    },
+    profileSignInOffCanvas: {
+      default: null
     }
   }
 }
@@ -146,7 +149,7 @@ export default {
       <div v-else-if="!auth().currentUser?.uid" >
         <div class="d-flex flex-wrap py-3 border-top bg-light-subtle border-bottom" >
           <div style="height: 30vh" class="w-100 px-4  text-center align-content-center">
-           <router-link class="text-center" to="/search-trades">Create an account or sign in to add Pokémon to your Inventory</router-link>
+           <a class="text-center text-typewater" @click="profileSignInOffCanvas" >Create an account or sign in to add Pokémon to your Inventory</a>
 
           </div>
         </div>

@@ -64,7 +64,7 @@ export default {
   <div>
 
 <!--    <add-pokemon-off-canavss :pokemon-list-to-search="pokemonListApi" @add-pokemon="pokemonList.addAnyAmountOfPokemon($event)"></add-pokemon-off-canavss>-->
-    <add-pokemon-off-canavss :pokemon-list-to-search="pokemonListApi" @add-pokemon="addPokemon($event)"></add-pokemon-off-canavss>
+    <add-pokemon-off-canavss v-if="authUser?.uid" :pokemon-list-to-search="pokemonListApi" @add-pokemon="addPokemon($event)"></add-pokemon-off-canavss>
 
 
     <pokelist-container :searched-and-filtered-array="matches" :full-pokemon-list="pokemonList"

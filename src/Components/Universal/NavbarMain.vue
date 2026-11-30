@@ -1,6 +1,9 @@
 <script>
+import UserDropdown from "@/Components/Universal/UserDropdown.vue";
+
 export default {
   name: "NavbarMain",
+  components: {UserDropdown},
   data: function () {
     return {
       defaultNavbar: [{title: "Raid Teams", link: "/raid-teams"}, {
@@ -27,13 +30,15 @@ export default {
 </script>
 
 <template>
-  <nav @click="console.log(authUser )" class="navbar navbar-expand-sm bg-primary sticky-sm-top">
+  <nav  class="navbar navbar-expand-sm bg-primary sticky-sm-top">
     <div class="container-fluid container-md ">
       <a class="navbar-brand text-white" href="#">
         <img src="@/Images/demologo.png" alt="Logo" class="img-fluid " style="height: 40px;">
         Pogo Trade Hub
       </a>
       <div class="d-flex align-items-center d-sm-none ms-auto">
+
+        <user-dropdown></user-dropdown>
         <router-link to="/offers">
         <i class="bi bi-bell-fill text-white fs-4 force-hover px-2 py-1"
            type="button"
@@ -65,6 +70,9 @@ export default {
                 class="bi bi-bell-fill text-white d-none d-sm-block fs-5 p-0" type="button"
                 aria-label="View Offers">
             </i></router-link>
+          </li>
+          <li class="nav-item d-none d-sm-block">
+            <user-dropdown></user-dropdown>
           </li>
         </ul>
 

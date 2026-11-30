@@ -77,7 +77,7 @@ export default {
   <page-tabs ref="pageTab" >
 
     <template #pageOne>
-      <div @click="$refs.pageTab.tabNumber = 2" class="position-fixed bottom-0 end-0 m-4" style="z-index: 1030;">
+      <div v-if="authUser?.uid" @click="$refs.pageTab.tabNumber = 2" class="position-fixed bottom-0 end-0 m-4" style="z-index: 1030;">
         <button
             type="button"
             class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-lg"

@@ -40,12 +40,12 @@ export const TRINKET_TOGGLE_IMAGE_ARRAY = [
     },
     {
         src: '/Images/UseTrinket.png',
-        value: 'Your Trinket',
+        value: 'Use Your Trinket',
         firebaseArray: ['Your Trinket']
     },
     {
         src: '/Images/UseTrinket.png',
-        value: 'My Trinket',
+        value: 'Other Trader Uses Trinket',
         firebaseArray: ['My Trinket']
     }
 ]

@@ -41,20 +41,12 @@ export default {
     this.pokemonListAPI = await GameDataApi.fetchPokemonListApi();
   },
   methods: {
-    test() {
-      this.$refs.accountModal.$refs.AccountModal.openModal()
+    profileSignInOffCanvas() {
+      this.$refs.accountModal.openSignIn()
     },
-    async signOut() {
-      await auth.signOut()
-          .then(() => {
-            console.log('User signed out');
-            this.user = null;
-
-          })
-          .catch((error) => {
-            console.error('Error signing out:', error);
-          });
-    },
+    setProfileDetailsOffCanvas() {
+      this.$refs.accountModal.openAccountDetails()
+    }
   }, async created() {
     console.log(this.user)
     onAuthStateChanged(auth, firebaseUser => {
@@ -109,7 +101,10 @@ export default {
       authUser: computed(() => this.user),
       pokemonList: computed(() => this.pokemonList),
       offers: computed(() => this.offers),
-      test: computed(() => this.test)
+      test: computed(() => this.test),
+      setProfileDetails: computed(() => this.setProfileDetailsOffCanvas),
+      profileSignInOffCanvas: computed(() => this.profileSignInOffCanvas),
+
     }
   }
 }
@@ -118,22 +113,7 @@ export default {
 
 <template>
   <NavbarMain pageTitle="Pokemon Go Raid Power"/>
-  <div>
-    <account-modal :user="user" ref="accountModal"></account-modal>
-    <form action="">
-      <label for="email">
-        <input v-model="username" type="text" placeholder="email">
-      </label>
-      <label for="password">
-        <input v-model="password" type="text" placeholder="password">
-      </label>
-      <button @click="login" type="button">Login</button>
-      <button @click="signOut" type="button">sign out</button>
-      <button @click="createAcc" type="button">creat account</button>
-
-
-    </form>
-  </div>
+  <account-modal :user="user" ref="accountModal"></account-modal>
   <router-view :trade-card-list="tradeCardList" :pokemon-list-api="pokemonListAPI" :pokemon-team-list="pokemonTeamList"
                :pokemon-list="pokemonList" :offers="offers"></router-view>
 </template>
