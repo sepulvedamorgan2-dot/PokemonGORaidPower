@@ -170,11 +170,12 @@ export default {
 
           </div>
           <h2 class="pt-2">Filter Toggles</h2>
-          <div class="row g-0 g-lg-0">
+          <div class="row g-1 g-lg-0">
             <div class="col-4">
               <label >
                 Flight Info
                 <toggle-button
+                    class="w-100"
                     @emit-value="toggleFilters.canFly = $event"
                     :property="toggleFilters.canFly"
                     :image-array="FLY_TOGGLE_IMAGE_ARRAY()"></toggle-button>
@@ -184,6 +185,7 @@ export default {
               <label>
                 Mirror Info
                 <toggle-button
+                    class="w-100"
                     @emit-value="toggleFilters.isMirror = $event"
                     :property="toggleFilters.isMirror"
                     :image-array="MIRROR_TOGGLE_IMAGE_ARRAY()"></toggle-button>
@@ -192,7 +194,7 @@ export default {
             <div class="col-4">
               <label>
                 Trinket Info
-                <toggle-button @emit-value="toggleFilters.useTrinket = $event" :property="toggleFilters.useTrinket"
+                <toggle-button class="w-100" @emit-value="toggleFilters.useTrinket = $event" :property="toggleFilters.useTrinket"
                                :image-array="TRINKET_TOGGLE_IMAGE_ARRAY()"></toggle-button>
               </label>
             </div>

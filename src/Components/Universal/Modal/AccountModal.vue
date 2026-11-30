@@ -257,12 +257,12 @@ export default {
                     <div class="form-group mx-auto">
                       <!-- Always required game fields -->
                       <label class="form-label w-100">
-                        In game username <span class="text-danger">*</span>
+                        Trade Hub Username <span class="text-danger">*</span>
                         <input required type="text" v-model="user.displayName" class="form-control rounded-1"/>
                       </label>
 
                       <label class="form-label w-100">
-                        Friendship Code <span class="text-danger">*</span>
+                        Pokemon GO Friendship Code <span class="text-danger">*</span>
                         <input required type="text"
                                v-model="user.friendshipCode" class="form-control rounded-1"/>
                       </label>

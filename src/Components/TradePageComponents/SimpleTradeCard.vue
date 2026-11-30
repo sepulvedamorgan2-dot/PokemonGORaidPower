@@ -43,14 +43,14 @@ export default {
       <!--      <i class="bi bi-eye fs-3 "></i>-->
     </template>
     <template #card-header-manuel>
-      <div class="d-flex pt-1">
+      <div class="d-flex pt-1 px-1">
         <toggle-button style="max-width: 60px" v-if="haveFlightInfo" :image-array="FLY_TOGGLE_IMAGE_ARRAY()"
                        :is-enabled="false" :property="tradeCard.flyingOrRemote"></toggle-button>
         <h4 class="fs-3 fw-bold  mb-0 text-capitalize text-start pb-0 pt-1">{{ tradeCard?.title }}</h4>
       </div>
     </template>
     <template #card-body>
-      <div class="px-1">
+      <div class="p-1">
         <h4 v-for="option in allOptionEntries()" :class="{
                 ['bg-'+option.tagClass]: option.tagClass !== 'd-none',
                 'd-none': option.tagClass === 'd-none',}" class=" col-auto badge me-1 mb-1 ">
