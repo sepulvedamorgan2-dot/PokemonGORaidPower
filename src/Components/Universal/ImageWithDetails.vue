@@ -4,7 +4,9 @@ import {TAG_KEYS, DEFAULT_HIDE_VALUE} from "@/models/TradeDetails.js";
 export default {
   name: "ImageWithDetails",
   data: function () {
-    return {}
+    return {
+      badImage: false
+    }
   },
   props: {
     pokemonInstance: {type: PokemonInstance, required: true},
@@ -37,12 +39,12 @@ export default {
 </script>
 
 <template>
-  <div style="user-select: none;" class="position-relative">
-    <img :src="pokemonInstance?.image ? pokemonInstance.image : pokemonInstance?.pokemon?.image"
-         onerror="this.remove()" :class="{'img-fluid ': true, 'horz-card-img': !noPresetSize, 'lucky': testLucky()}">
+  <div v-if="!badImage" style="user-select: none;" class="position-relative ">
+    <img @error="badImage = true" :src="pokemonInstance?.image ? pokemonInstance.image : pokemonInstance?.pokemon?.image"
+          :class="{'img-fluid ': true, 'horz-card-img': !noPresetSize, 'lucky': testLucky()}">
     <p  v-if="pokemonInstance?.tradeDetails?.tradeQuantity > 1" class="corner-tl-text"> {{ pokemonInstance.tradeDetails.tradeQuantity }}x</p>
     <img v-if="pokemonInstance?.isShadow" src="@/Images/shadow.png" alt="Shadow" class="corner-bl-img">
-    <img v-if="pokemonInstance?.pokemon?.image?.includes('.s.')" src="@/Images/shiny.png" alt="Shadow" class="corner-tl-img">
+    <img v-if="pokemonInstance?.pokemon?.image?.includes('.s.') " src="@/Images/shiny.png" alt="Shadow" class="corner-tl-img">
     <slot>
 
     </slot>

@@ -31,10 +31,12 @@ export default {
 
 <template>
   <nav  class="navbar navbar-expand-sm bg-primary sticky-sm-top">
-    <div class="container-fluid container-md ">
-      <a class="navbar-brand text-white" href="#">
+    <div class="container-fluid container-lg ">
+      <a class="navbar-brand text-white " href="#">
         <img src="@/Images/demologo.png" alt="Logo" class="img-fluid " style="height: 40px;">
+        <span class="d-none d-sm-inline-block">
         Pogo Trade Hub
+          </span>
       </a>
       <div class="d-flex align-items-center d-sm-none ms-auto">
 

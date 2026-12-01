@@ -50,15 +50,10 @@ export function TradeCard(data = {}) {
         if (this.haveList?.items?.length > 0) {
             for (let i = 0; i < this.haveList.items.length && i < 3; i++) {
 
-                this.featuredPokemon.push({
-                    image: this.haveList.items[i].pokemon.image,
-                    name: this.haveList.items[i].pokemon.name,
-                })
-                for (const [key, value] of Object.entries(this.haveList.items[i].tradeDetails)) {
-                    if (value !== 'None' && value !== null) {
-                        this.featuredPokemon[i][key] = value;
-                    }
-                }
+                this.featuredPokemon.push(
+
+                    this.haveList.items[i].toFirestore()
+                )
 
             }
 
@@ -189,7 +184,7 @@ export function TradeCard(data = {}) {
 
     this.toFirestore = function () {
         if (this.title === '') {
-            this.title = this.owner.friendshipCode;
+            this.title = this.owner?.displayName + 's Trade';
         }
 
         return {

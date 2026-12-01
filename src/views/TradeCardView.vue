@@ -65,7 +65,7 @@
 
   <div class="container">
     <div class="row justify-content-center">
-      <div class="col-12 col-lg-8 mt-3">
+      <div class="col-12 col-lg-10 mt-3">
 
         <div v-if="authUser?.uid === ''">
           <p>loading</p>

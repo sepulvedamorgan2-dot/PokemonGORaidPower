@@ -46,7 +46,10 @@ export default {
       <div class="d-flex pt-1 px-1">
         <toggle-button style="max-width: 60px" v-if="haveFlightInfo" :image-array="FLY_TOGGLE_IMAGE_ARRAY()"
                        :is-enabled="false" :property="tradeCard.flyingOrRemote"></toggle-button>
+        <div>
         <h4 class="fs-3 fw-bold  mb-0 text-capitalize text-start pb-0 pt-1">{{ tradeCard?.title }}</h4>
+
+        </div>
       </div>
     </template>
     <template #card-body>
@@ -57,7 +60,7 @@ export default {
           {{ option.selected }}
         </h4>
         <!--      undecided on this:-->
-        <h5 class="pb-0 mb-0 ms-1 pt-1">Featured Offerings:</h5>
+        <h5 style="color: #474646; font-weight: 450;" class="pb-0 mb-0 ms-1 pt-1 ">Featured Offerings:</h5>
         <div class="row g-2 g-sm-2 g-md-2 pt-2 ms-0 me-0 ">
           <div class="col-4"
                v-for="pokemonInstance in tradeCard?.featuredPokemon">

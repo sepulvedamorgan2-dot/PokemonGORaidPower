@@ -67,7 +67,7 @@ export default {
       this.$refs.pageTab.tabNumber = 3;
     },
     handleOffer(offer) {
-      if (!this.determineUserAccess()) {
+      if (!this.determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO)) {
         return false;
       }
       else {

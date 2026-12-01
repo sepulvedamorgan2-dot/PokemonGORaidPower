@@ -90,10 +90,16 @@ export default {
         <p>Loading...</p>
       </div>
       <div v-else>
+        <div class="card mb-2">
+          <div class="card-body">
+            <h1 class="pb-0">Your Trade Cards</h1>
+            <p class="pt-0 mb-0 fs-5">{{ tradeCardList.items.length }} active trade cards</p>
+          </div>
+        </div>
         <vue-draggable :delay="100" :delay-on-touch-only="true"
                        :force-fallback="true" draggable=".draggable" v-model="tradeCardList.items"
                        class="row g-1">
-          <div class="col-12 force-hover  draggable col-md-6"  v-for="tradeCard in tradeCardList.items">
+          <div class="col-12 force-hover  draggable col-md-6 col-lg-4" v-for="tradeCard in tradeCardList.items">
             <simple-trade-card :haveFlightInfo="false"
                                v-on:click="openTradeCard(tradeCard)"
                                :key="tradeCard.id" :trade-card="tradeCard">
@@ -120,6 +126,7 @@ export default {
     </template>
     <template #pageTwo>
       <button class="btn btn-primary rounded-pill mb-2" v-on:click="$refs.pageTab.tabNumber = 1">Back</button>
+
       <keep-alive>
         <trade-card
             @add-trade-card="addTradeCard($event)"

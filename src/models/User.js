@@ -34,12 +34,13 @@ export function User(data) {
             return [NOT_SIGNED_IN];
         }
         for(const [key, value] of Object.entries(this.socialMedia)) {
-            if (value !== '' && value !== null && value !== undefined) {
+            console.log(key, value);
+            if (value === '' || value === null || value === undefined) {
                 return [SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
 
             }
         }
-        if (!(this.displayName === '') && !(this.displayName === '') && hasSocialLinked) {
+        if (!(this.displayName === '') && !(this.displayName === '')) {
             return [SIGNED_IN_WITH_CONTACT_INFO, SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
         }
         return undefined;

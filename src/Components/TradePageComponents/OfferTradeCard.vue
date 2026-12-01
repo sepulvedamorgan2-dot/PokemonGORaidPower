@@ -169,8 +169,12 @@ export default {
           <toggle-button style="max-width: 70px" :is-enabled="false"
                          :image-array="FLY_TOGGLE_IMAGE_ARRAY()" :property="tradeCard.flyingOrRemote"
           ></toggle-button>
+          <div>
           <h4 class="fs-1 fw-bold pt-0 mb-0 text-capitalize text-start pb-0">
             {{ tradeCard.title }}</h4>
+
+          </div>
+
 
         </div>
       </template>

@@ -16,6 +16,7 @@ import {
   TRINKET_TOGGLE_IMAGE_DEFAULT
 } from "@/models/ImageToggleArrays.js";
 import imageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
+import ImageWithDetails from "@/Components/Universal/ImageWithDetails.vue";
 
 export default {
   name: "FindTradeForm",
@@ -40,6 +41,7 @@ export default {
     }
   },
   components: {
+    ImageWithDetails,
     ToggleButton,
     AddPokemonTradeOffCanvas,
 
@@ -69,7 +71,6 @@ export default {
       }
 
 
-
     }
   },
   props: {
@@ -96,12 +97,21 @@ export default {
         useTrinket: structuredClone(TRINKET_TOGGLE_IMAGE_DEFAULT),
       };
 
+      this.wantedSearchList = []
+      this.haveSearchList = []
+      this.toggleFilters = {
+        canFly: Object.assign({}, FLY_TOGGLE_IMAGE_DEFAULT),
+        isMirror: Object.assign({}, MIRROR_TOGGLE_IMAGE_DEFAULT),
+        useTrinket: Object.assign({}, TRINKET_TOGGLE_IMAGE_DEFAULT)
+
+      }
+
     },
     manageListClick(pokemonInstanceBoolean, list) {
 
       if (!pokemonInstanceBoolean[1]) {
-        if (list.length > 9) {
-          alert('You can only search for 10 Pokemon at a time')
+        if (list.length > 8) {
+          alert('You may only search for 9 Pokemon at a time')
           return;
         }
         list.push(pokemonInstanceBoolean[0])
@@ -112,7 +122,7 @@ export default {
         }
       }
     },
-    findTrade(){
+    findTrade() {
       const searchParams = {
         wantedList: this.wantedSearchList.map(pokemon => pokemon.pokemon.image.toLowerCase()),
         haveList: this.haveSearchList.map(pokemon => pokemon.pokemon.image.toLowerCase()),
@@ -134,46 +144,83 @@ export default {
           <h1>Search Trades</h1>
           <div class="row g-2 g-md-3">
             <div class="col-6 ">
-              <add-pokemon-trade-off-canvas :card-container-style="SearchAndDisplayView" :card-style="wantListCard"
-                                            @add-pokemon="manageListClick($event, wantedSearchList)"
-                                            :list-to-highlight="wantedSearchList"
-                                            :pokemon-list-to-search="pokemonListApi">
-                <template #actionButton>
+              <label class="w-100">
+                Pokemon To Receive
+                <add-pokemon-trade-off-canvas :card-container-style="SearchAndDisplayView" :card-style="wantListCard"
+                                              @add-pokemon="manageListClick($event, wantedSearchList)"
+                                              :list-to-highlight="wantedSearchList"
+                                              :pokemon-list-to-search="pokemonListApi">
+                  <template #actionButton>
+                    <div style=" aspect-ratio: 1 / 1;" class="container-fluid px-0  rounded-4 border force-hover">
+                      <div v-if="wantedSearchList.length > 0" class="row g-0">
+                        <div class="col-4 " v-for="pokemonInstance in wantedSearchList"
+                             :key="pokemonInstance.pokemon.image">
+                          <image-with-details :noPresetSize="true"
+                                              :pokemon-instance="pokemonInstance"></image-with-details>
+                        </div>
+                        <div
+                            v-if="wantedSearchList.length < 9"
+                            class="col-4 d-flex align-items-center  justify-content-center"
+                            style="aspect-ratio: 1 / 1;"
+                        >
+                          <i class="bi bi-plus fs-2 border p-1  rounded-circle lh-1"></i>
+                        </div>
+                      </div>
+                      <div v-else class="d-flex align-items-center h-100 justify-content-center p-2 text-center">
+                        <i class="bi bi-plus fs-1"></i>
 
-                  <div class="ratio ratio-1x1 w-100 rounded-4 border force-hover">
-                    <div class="d-flex align-items-center justify-content-center p-2 text-center">
-                      <p class="mb-0">Add Pokemon To Receive</p>
-
+                      </div>
                     </div>
-                  </div>
-                </template>
-              </add-pokemon-trade-off-canvas>
+                  </template>
+
+
+                </add-pokemon-trade-off-canvas>
+              </label>
+
             </div>
             <div class="col-6">
-              <add-pokemon-trade-off-canvas :card-container-style="DualSearchAndDisplayView"
-                                            :card-style="imageOnlyCard"
-                                            @add-pokemon="manageListClick($event, haveSearchList)"
-                                            :list-to-highlight="haveSearchList"
-                                            :secondary-pokemon-list-to-search="pokemonListApi"
-                                            :pokemon-list-to-search="pokemonList.items">
-                <template #actionButton>
+              <label class="w-100">
+                Pokemon To Give
+                <add-pokemon-trade-off-canvas :card-container-style="DualSearchAndDisplayView"
+                                              :card-style="imageOnlyCard"
+                                              @add-pokemon="manageListClick($event, haveSearchList)"
+                                              :list-to-highlight="haveSearchList"
+                                              :secondary-pokemon-list-to-search="pokemonListApi"
+                                              :pokemon-list-to-search="pokemonList.items">
+                  <template #actionButton>
 
-                  <div class="ratio ratio-1x1 w-100 rounded-4 border force-hover">
-                    <div class="d-flex align-items-center justify-content-center p-2 text-center">
-                      <p class="mb-0">Add Pokemon To Give</p>
+                    <div style=" aspect-ratio: 1 / 1;" class="container-fluid px-0  rounded-4 border force-hover">
+                      <div v-if="haveSearchList.length > 0" class="row g-0">
+                        <div class="col-4 " v-for="pokemonInstance in haveSearchList"
+                             :key="pokemonInstance.pokemon.image">
+                          <image-with-details :noPresetSize="true"
+                                              :pokemon-instance="pokemonInstance"></image-with-details>
+                        </div>
+                        <div
+                            v-if="haveSearchList.length < 9"
+                            class="col-4 d-flex align-items-center  justify-content-center"
+                            style="aspect-ratio: 1 / 1;"
+                        >
+                          <i class="bi bi-plus fs-2 border p-1  rounded-circle lh-1"></i>
+                        </div>
+                      </div>
+                      <div v-else class="d-flex align-items-center h-100 justify-content-center p-2 text-center">
+                        <i class="bi bi-plus fs-1"></i>
 
+                      </div>
                     </div>
-                  </div>
-                </template>
-              </add-pokemon-trade-off-canvas>
+                  </template>
+                </add-pokemon-trade-off-canvas>
+              </label>
             </div>
 
+
           </div>
-          <h2 class="pt-2">Filter Toggles</h2>
-          <div class="row g-1 g-lg-0">
+          <h2 class="pt-2">Filters</h2>
+          <div class="row g-1 g-lg-1">
             <div class="col-4">
-              <label >
-                Flight Info
+              <label>
+                <!--                Flight Info-->
                 <toggle-button
                     class="w-100"
                     @emit-value="toggleFilters.canFly = $event"
@@ -183,7 +230,7 @@ export default {
             </div>
             <div class="col-4">
               <label>
-                Mirror Info
+                <!--                Mirror Info-->
                 <toggle-button
                     class="w-100"
                     @emit-value="toggleFilters.isMirror = $event"
@@ -193,8 +240,9 @@ export default {
             </div>
             <div class="col-4">
               <label>
-                Trinket Info
-                <toggle-button class="w-100" @emit-value="toggleFilters.useTrinket = $event" :property="toggleFilters.useTrinket"
+                <!--                Trinket Info-->
+                <toggle-button class="w-100" @emit-value="toggleFilters.useTrinket = $event"
+                               :property="toggleFilters.useTrinket"
                                :image-array="TRINKET_TOGGLE_IMAGE_ARRAY()"></toggle-button>
               </label>
             </div>
@@ -212,7 +260,7 @@ export default {
             </div>
             <div class="col-12">
               <button @click="$emit('searchNew')" class="btn w-100 btn-outline-primary">
-                 Browse All Newest Trades
+                Browse All Newest Trades
               </button>
             </div>
 

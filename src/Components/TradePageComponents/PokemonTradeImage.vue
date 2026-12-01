@@ -40,7 +40,7 @@ export default {
   <div @click="handleClick($event)" class="h-100 " >
     <div :class="
     {
-      'text-center border rounded-4': true,
+      'text-center  border rounded-4': true,
       'bg-light border-dark-subtle': highlight
 
     } ">
