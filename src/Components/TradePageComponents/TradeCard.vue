@@ -245,8 +245,10 @@ export default {
         <div class="row ">
           <div class="col-10 ps-3 ps-1 ">
             <div class="ms-0 ms-sm-1">
+<!--              <h4 class="fs-3 fw-bold pt-1 mb-0 text-capitalize text-start pb-0">-->
+<!--                {{tradeCard?.owner?.displayName ? tradeCard?.owner?.displayName + " Receives" : "Trade Creator Receives" }}</h4>-->
               <h4 class="fs-3 fw-bold pt-1 mb-0 text-capitalize text-start pb-0">
-                Wanted</h4>
+                {{tradeCard?.owner?.displayName ? tradeCard?.owner?.displayName + " Receives" : "Trade Creator Receives" }}</h4>
 
             </div>
           </div>
@@ -316,7 +318,7 @@ export default {
           <div class="col-10 ps-3 ps-1 ">
             <div class="ms-0 ms-sm-1">
               <h4 class="fs-3 fw-bold pt-2 mb-0 text-capitalize text-start pb-0">
-                For Trade</h4>
+                {{tradeCard?.owner?.displayName ? tradeCard?.owner?.displayName + " Gives" : "Trade Creator Gives" }}</h4>
             </div>
           </div>
         </div>

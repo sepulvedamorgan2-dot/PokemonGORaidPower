@@ -1,4 +1,4 @@
-
+import {serverTimestamp} from "firebase/firestore";
 
 
 export function Offer(data = {}) {
@@ -6,9 +6,9 @@ export function Offer(data = {}) {
     this.status = data.status ?? 'Pending';
     this.title = data.title ?? 'My Trade Card';
     this.flyingOrRemote = data.flyingOrRemote ?? 'Cant Fly';
-    //havelist
+    this.dateCreated = data.dateCreated ?? null;
+    this.lifetimeInMilliseconds = data.lifetimeInMilliseconds ?? ONE_WEEK_IN_MILLISECONDS; // 7 days in milliseconds
     this.offerCreatorReceives = data.offerCreatorReceives ?? []
-    //wantlist
     this.cardCreatorReceives = data.cardCreatorReceives ?? []
     this.haveOptions = data.haveOptions ?? null
     this.wantOptions = data.wantOptions ?? null
@@ -25,6 +25,8 @@ export function Offer(data = {}) {
             cardCreatorReceives.push(option.toFirestore());
         }
         return {
+            lifetimeInMilliseconds: this.lifetimeInMilliseconds,
+            dateCreated: this.dateCreated,
             status: this.status,
             title: this.title,
             flyingOrRemote: this.flyingOrRemote,
@@ -38,4 +40,7 @@ export function Offer(data = {}) {
         };
     }
 }
+export const ONE_DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
+export const ONE_WEEK_IN_MILLISECONDS = 7 * ONE_DAY_IN_MILLISECONDS;
+export const ONE_MONTH_IN_MILLISECONDS = 30 * ONE_DAY_IN_MILLISECONDS;
 

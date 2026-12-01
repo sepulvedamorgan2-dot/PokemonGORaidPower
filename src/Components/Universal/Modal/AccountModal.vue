@@ -124,6 +124,7 @@ export default {
       console.log(new User(cloneDeep(base)))
       UserCollection.updateUser(new User(cloneDeep(base))).then(() => {
         console.log('userupdated')
+        this.$refs.AccountModal.hideModal();
       })
     },
     mounted() {

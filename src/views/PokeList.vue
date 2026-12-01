@@ -8,6 +8,7 @@ import NavbarMain from "@/Components/Universal/NavbarMain.vue";
 import AddPokemonOffCanavss from "@/Components/Universal/OffCanvasSearch/AddPokemonOffCanavss.vue";
 
 import {PokelistCollection} from "@/firebase/PokelistCollection.js";
+import {SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
 
 
 
@@ -16,7 +17,7 @@ export default {
   components: {
     PokelistContainer,
     OffCanvasContainer,
-    NavbarMain,
+
     FilterOffCanvas,
     SearchBarContainer: SearchBar,
     AddPokemonOffCanavss
@@ -50,9 +51,18 @@ export default {
   inject: {
     authUser: {
       default: null
+    },
+    determineUserAccess: {
+      default: null
     }
   },
-
+  watch: {
+    authUser: {
+      handler: function () {
+        this.determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)
+      }
+    }
+  },
   mounted: async function () {
     this.matches = {...this.pokemonList};
   }, deep: true,

@@ -3,6 +3,7 @@
 import OffCanvasContainer from "@/Components/Universal/OffCanvasContainer.vue";
 import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
 import {defaultHaveOptions, defaultWantOptions} from "@/models/TradeCard.js";
+import {ONE_DAY_IN_MILLISECONDS, ONE_MONTH_IN_MILLISECONDS, ONE_WEEK_IN_MILLISECONDS} from "@/models/Offer.js";
 
 
 export default {
@@ -15,19 +16,26 @@ export default {
 
   data: function () {
     return {
-      title: [
-        'ADDTITLEFUNCTIONALITY',
-        'edit'
-      ],
+
       alterDetails: false
     }
   },
 
 
   props: {
-    offer: {type: Object, required: true, default: null}
+    offer: {type: Object, required: true, default: null},
+    title: {type: String, required: true},
   },
   methods: {
+    ONE_MONTH_IN_MILLISECONDS() {
+      return ONE_MONTH_IN_MILLISECONDS
+    },
+    ONE_WEEK_IN_MILLISECONDS() {
+      return ONE_WEEK_IN_MILLISECONDS
+    },
+    ONE_DAY_IN_MILLISECONDS() {
+      return ONE_DAY_IN_MILLISECONDS
+    },
     defaultWantOptions() {
       return defaultWantOptions
     },
@@ -85,58 +93,75 @@ export default {
       <template #pageOne>
         <div v-if="offer" class="container">
           <div>
-            <h3 class="pt-2">Receiving Pokemon</h3>
+            <h3 class="pt-2">You Receive</h3>
             <div class="row g-2">
               <pokemon-trade-image class="col-3 " v-for="pokemonInstance in offer.haveList"
                                    :pokemon-instance="pokemonInstance"></pokemon-trade-image>
             </div>
-            <h3 class="pt-2">Offering Pokemon</h3>
+            <h3 class="pt-2">You Give</h3>
             <div class="row g-2">
               <pokemon-trade-image class="col-3 " v-for="pokemonInstance in offer.wantList"
                                    :pokemon-instance="pokemonInstance"></pokemon-trade-image>
             </div>
           </div>
-          <div>
-            <h3 class="pt-2">Trade Options</h3>
-            <div class="form-check">
-              <input v-model="alterDetails" class="form-check-input" type="checkbox" value=""
-                     id="flexCheckIndeterminate">
-              <label class="form-check-label" for="flexCheckIndeterminate">
-                Alter Trade Details
-              </label>
-            </div>
-          </div>
-          <div v-for="option in defaultWantOptions()" :key="option.key"
-               class="pt-0 pb-0                                                                    4nh">
-            <div v-if="onlySelected(option, offer.tradeCard.wantOptions)">
-              <label class="form-label w-100">
-                {{ option.title }}
-                <select v-model="offer.tradeCard.wantOptions[option.key]" :disabled="!alterDetails" class="form-select">
-                  <option :selected="getVueSelected({option}, offer.tradeCard.wantOptions, selectOption)"
-                          v-for="selectOption in option.optionsArray" :value="selectOption">
-                    {{ selectOption.selected }}
-                  </option>
+          <div class="pt-2">
+            <label class="form-label w-100">
+              Offer Lifetime
+              <select v-model="offer.lifetimeInMilliseconds" class="form-select">
+                <option :value="ONE_DAY_IN_MILLISECONDS()">1 Day</option>
+                <option :value="ONE_WEEK_IN_MILLISECONDS()">1 Week</option>
+                <option :value="ONE_MONTH_IN_MILLISECONDS()">1 Month</option>
+              </select>
+            </label>
 
-                </select>
-              </label>
-            </div>
           </div>
-          <div v-for="option in defaultHaveOptions()" :key="option.key" class="pt-0 mt-0">
-            <div v-if="onlySelected(option, offer.tradeCard.haveOptions)">
-              <label class="form-label w-100">
-                {{ option.title }}
-                <select v-model="offer.tradeCard.haveOptions[option.key]" :disabled="!alterDetails" class="form-select">
-                  <option :selected="getVueSelected({option}, offer.tradeCard.haveOptions, selectOption)"
-                          v-for="selectOption in option.optionsArray" value="1">
-                    {{ selectOption.selected }}
-                  </option>
+          <div v-if="offer?.tradeCard?.allowCustomOffers">
+            <div>
+              <h3 class="pt-2">Trade Options</h3>
+              <div class="form-check">
+                <input v-model="alterDetails" class="form-check-input" type="checkbox" value=""
+                       id="flexCheckIndeterminate">
+                <label class="form-check-label" for="flexCheckIndeterminate">
+                  Alter Trade Details
+                </label>
+              </div>
+            </div>
+            <div v-for="option in defaultWantOptions()" :key="option.key"
+                 class="pt-0 pb-0                                                                    4nh">
+              <div v-if="onlySelected(option, offer.tradeCard.wantOptions)">
+                <label class="form-label w-100">
+                  {{ option.title }}
+                  <select v-model="offer.tradeCard.wantOptions[option.key]" :disabled="!alterDetails"
+                          class="form-select">
+                    <option :selected="getVueSelected({option}, offer.tradeCard.wantOptions, selectOption)"
+                            v-for="selectOption in option.optionsArray" :value="selectOption">
+                      {{ selectOption.selected }}
+                    </option>
 
-                </select>
-              </label>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div v-for="option in defaultHaveOptions()" :key="option.key" class="pt-0 mt-0">
+              <div v-if="onlySelected(option, offer.tradeCard.haveOptions)">
+                <label class="form-label w-100">
+                  {{ option.title }}
+                  <select v-model="offer.tradeCard.haveOptions[option.key]" :disabled="!alterDetails"
+                          class="form-select">
+                    <option :selected="getVueSelected({option}, offer.tradeCard.haveOptions, selectOption)"
+                            v-for="selectOption in option.optionsArray" value="1">
+                      {{ selectOption.selected }}
+                    </option>
+
+                  </select>
+                </label>
+              </div>
             </div>
           </div>
           <div class="sticky-bottom mt-3">
-            <button type="button" @click="$emit('offerSubmitted', offer)" class="w-100 fs-4 mb-2 btn btn-primary">Send Offer</button>
+            <button type="button" @click="$emit('offerSubmitted', offer)" class="w-100 fs-4 mb-2 btn btn-primary">Send
+              Offer
+            </button>
           </div>
         </div>
 

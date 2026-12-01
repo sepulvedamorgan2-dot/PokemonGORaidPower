@@ -8,6 +8,7 @@ import {onSnapshot} from "firebase/firestore";
 import pokeList from "@/views/PokeList.vue";
 import {auth} from "@/firebase/index.js";
 import {SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
+import PokeListItemSkeleton from "@/Components/SkeletonLoaders/PokeListItemSkeleton.vue";
 
 export default {
   name: "PokelistContainer",
@@ -20,6 +21,7 @@ export default {
     }
   },
   components: {
+    PokeListItemSkeleton,
     VueDraggable,
     PokemonlistItem,
     SearchBarContainer: SearchBar
@@ -147,16 +149,28 @@ export default {
       </div>
 
 
-
-      <div v-if="fullPokemonList.items[0] === false " class="text-center mt-3">
+      <div class="poke-list" v-if="fullPokemonList.items[0] === false ">
         <div>
-          <p class="text-center">LOADING</p>
+          <poke-list-item-skeleton></poke-list-item-skeleton>
+        </div>
+        <div >
+          <poke-list-item-skeleton></poke-list-item-skeleton>
+        </div>
+        <div>
+          <poke-list-item-skeleton></poke-list-item-skeleton>
+        </div>
+        <div>
+          <poke-list-item-skeleton></poke-list-item-skeleton>
+        </div>
+        <div>
+          <poke-list-item-skeleton></poke-list-item-skeleton>
         </div>
       </div>
-      <div v-else-if="!auth().currentUser?.uid" >
-        <div class="d-flex flex-wrap py-3 border-top bg-light-subtle border-bottom" >
+      <div v-else-if="!auth().currentUser?.uid">
+        <div class="d-flex flex-wrap py-3 border-top bg-light-subtle border-bottom">
           <div style="height: 30vh" class="w-100 px-4  text-center align-content-center">
-           <a class="text-center text-typewater" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)" >Create an account or sign in to add Pokémon to your Inventory</a>
+            <a class="text-center text-typewater" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)">Create an
+              account or sign in to add Pokémon to your Inventory</a>
 
           </div>
         </div>

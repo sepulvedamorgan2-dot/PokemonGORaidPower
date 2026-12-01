@@ -1,8 +1,14 @@
 <script>
 import UserDropdown from "@/Components/Universal/UserDropdown.vue";
+import {SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
 
 export default {
   name: "NavbarMain",
+  computed: {
+    SIGNED_IN_WITHOUT_CONTACT_INFO() {
+      return SIGNED_IN_WITHOUT_CONTACT_INFO
+    }
+  },
   components: {UserDropdown},
   data: function () {
     return {
@@ -14,6 +20,9 @@ export default {
   },
   inject: {
     authUser: {
+      default: null
+    },
+    determineUserAccess: {
       default: null
     }
   },
@@ -41,12 +50,7 @@ export default {
       <div class="d-flex align-items-center d-sm-none ms-auto">
 
         <user-dropdown></user-dropdown>
-        <router-link to="/offers">
-        <i class="bi bi-bell-fill text-white fs-4 force-hover px-2 py-1"
-           type="button"
-           aria-label="View Offers">
-        </i>
-        </router-link>
+
         <i class="bi bi-three-dots text-white fs-4 px-2 py-1"
            type="button"
            data-bs-toggle="collapse"
@@ -59,20 +63,15 @@ export default {
       <div class="navbar-collapse collapse" id="navbarCollapse">
         <ul class="navbar-nav ms-auto">
           <li class="nav-item">
-            <router-link class="nav-link text-white" to="/">Poke-List</router-link>
+            <router-link  @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)" class="nav-link text-white"  :to="authUser?.uid ? '/' : {}">Poke-List</router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link text-white" to="/trade-cards">Trade Cards</router-link>
+            <router-link @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)" class="nav-link text-white" :to="authUser?.uid ? '/trade-cards' : {}">Trade Cards</router-link>
           </li>
           <li class="nav-item">
             <router-link class="nav-link text-white" to="/search-trades">Search Trades</router-link>
           </li>
-          <li class="nav-item d-none d-sm-block">
-            <router-link class="  pt-1 nav-link text-white" to="/offers"><i
-                class="bi bi-bell-fill text-white d-none d-sm-block fs-5 p-0" type="button"
-                aria-label="View Offers">
-            </i></router-link>
-          </li>
+
           <li class="nav-item d-none d-sm-block">
             <user-dropdown></user-dropdown>
           </li>

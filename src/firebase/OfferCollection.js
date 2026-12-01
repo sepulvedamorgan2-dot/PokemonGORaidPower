@@ -1,4 +1,15 @@
-import {addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, query, setDoc, where} from "firebase/firestore";
+import {
+    addDoc,
+    collection,
+    deleteDoc,
+    doc,
+    getDoc,
+    onSnapshot,
+    query,
+    serverTimestamp,
+    setDoc,
+    where
+} from "firebase/firestore";
 import {db} from "@/firebase/index.js";
 
 export class OfferCollection {
@@ -49,6 +60,7 @@ export class OfferCollection {
     }
     static submitOffer(offer) {
         console.log(offer)
+        offer.dateCreated = serverTimestamp()
         const offerCollectionRef = OfferCollection.getCollection();
         return addDoc(offerCollectionRef, offer.toFirestore());
     }

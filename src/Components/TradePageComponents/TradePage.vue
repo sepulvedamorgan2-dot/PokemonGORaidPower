@@ -8,6 +8,7 @@ import {VueDraggable} from "vue-draggable-plus";
 import SimpleTradeCard from "@/Components/TradePageComponents/SimpleTradeCard.vue";
 import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
+import SimpleTradeCardSkeleton from "@/Components/SkeletonLoaders/SimpleTradeCardSkeleton.vue";
 
 export default {
   name: 'TradePage',
@@ -18,6 +19,7 @@ export default {
   },
 
   components: {
+    SimpleTradeCardSkeleton,
     SimpleTradeCard,
     VueDraggable,
     PageTabs,
@@ -87,7 +89,31 @@ export default {
         </button>
       </div>
       <div v-if="loading">
-        <p>Loading...</p>
+        <div>
+          <div class="card mb-2">
+            <div class="card-body placeholder-glow">
+              <h1 class="pb-0">
+                <span class="placeholder col-6"></span>
+              </h1>
+              <p class="pt-0 mb-0 fs-5">
+                <span class="placeholder col-4 "></span>
+              </p>
+            </div>
+          </div>
+          <div class="row g-1">
+            <div class="col-md-6 col-lg-4">
+              <simple-trade-card-skeleton :have-toggle="false"></simple-trade-card-skeleton>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <simple-trade-card-skeleton :have-toggle="false"></simple-trade-card-skeleton>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <simple-trade-card-skeleton :have-toggle="false"></simple-trade-card-skeleton>
+            </div>
+
+          </div>
+
+        </div>
       </div>
       <div v-else>
         <div class="card mb-2">
