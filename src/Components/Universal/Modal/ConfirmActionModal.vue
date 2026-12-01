@@ -1,0 +1,86 @@
+<script>
+
+import ModalContainer from "@/Components/Universal/Modal/ModalContainer.vue";
+import PageTabs from "@/Components/TradePageComponents/PageTabs.vue";
+import {Offer} from "@/models/Offer.js";
+import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
+
+export default {
+  name: "ConfirmActionModal",
+  components: {
+    PokemonTradeImage,
+    PageTabs,
+    ModalContainer,
+  },
+  data: function () {
+    return {
+      action: null
+    }
+  },
+  props: {
+    offer: {type: Offer, required: false},
+    cancelText: {type: String, required: false, default: "Cancel"},
+    confirmText: {type: String, required: false, default: "Confirm"},
+    modalDanger: {type: Boolean, required: false, default: false},
+    modalSuccess: {type: Boolean, required: false, default: false},
+    itemToEmit: {type: Object, required: false, default: null},
+  },
+  methods: {
+    openModal(action) {
+      this.action = action;
+      this.$refs.ConfirmActionModal.openModal()
+    },
+
+  },
+}
+</script>
+
+<template>
+  <div >
+    <teleport to="#app">
+      <modal-container ref="ConfirmActionModal">
+        <template v-slot:header>
+          <div class="modal-header bg-primary">
+            <h5 class="modal-title text-white w-100 text-center ps-4 fs-4 ">Offer Summary</h5>
+            <button type="button" class="btn-close" @click="$refs.ConfirmActionModal.hideModal()"
+                    aria-label="Close"></button>
+          </div>
+          <div></div>
+        </template>
+        <template v-slot:default>
+          <div class="modal-body">
+            <slot name="modal-body">
+              <p>Are you sure you want to perform this action?</p>
+            </slot>
+
+          </div>
+        </template>
+        <template v-slot:footer>
+          <div class="modal-footer flex-nowrap gap-1">
+            <button
+                type="button"
+                class="btn btn-primary w-50 m-0 rounded-3"
+                :class="modalDanger ? 'btn-danger' : modalSuccess ? 'btn-success' : 'btn-primary'"
+                @click="action(); $refs.ConfirmActionModal.hideModal()"
+            >
+            {{ confirmText }}
+            </button>
+            <button
+                type="button"
+                class="btn btn-primary w-50 m-0 rounded-3"
+                @click="$refs.ConfirmActionModal.hideModal()"
+            >
+            {{ cancelText }}
+            </button>
+          </div>
+        </template>
+
+
+      </modal-container>
+    </teleport>
+  </div>
+</template>
+
+<style scoped>
+
+</style>

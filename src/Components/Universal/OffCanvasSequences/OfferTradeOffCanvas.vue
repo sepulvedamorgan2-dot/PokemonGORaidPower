@@ -2,8 +2,9 @@
 
 import OffCanvasContainer from "@/Components/Universal/OffCanvasContainer.vue";
 import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
-import {defaultHaveOptions, defaultWantOptions} from "@/models/TradeCard.js";
-import {ONE_DAY_IN_MILLISECONDS, ONE_MONTH_IN_MILLISECONDS, ONE_WEEK_IN_MILLISECONDS} from "@/models/Offer.js";
+import {defaultHaveOptions, defaultWantOptions, TradeCard} from "@/models/TradeCard.js";
+import {Offer, ONE_DAY_IN_MILLISECONDS, ONE_MONTH_IN_MILLISECONDS, ONE_WEEK_IN_MILLISECONDS} from "@/models/Offer.js";
+
 
 
 export default {
@@ -16,14 +17,14 @@ export default {
 
   data: function () {
     return {
-
       alterDetails: false
     }
   },
 
 
   props: {
-    offer: {type: Object, required: true, default: null},
+    offer: {type: Offer, required: true, default: null},
+    tradeCard: {type: TradeCard, required: true},
     title: {type: String, required: true},
   },
   methods: {
@@ -41,6 +42,9 @@ export default {
     },
     defaultHaveOptions() {
       return defaultHaveOptions
+    },
+    hideOffCanvas(){
+      this.$refs.OfferTradeOffCanvas.hideOffCanvas()
     },
     onlySelected(offer, selectedList) {
       for (const subOption of offer.optionsArray) {
@@ -95,12 +99,12 @@ export default {
           <div>
             <h3 class="pt-2">You Receive</h3>
             <div class="row g-2">
-              <pokemon-trade-image class="col-3 " v-for="pokemonInstance in offer.haveList"
+              <pokemon-trade-image class="col-3 " v-for="pokemonInstance in offer.offerCreatorReceives"
                                    :pokemon-instance="pokemonInstance"></pokemon-trade-image>
             </div>
             <h3 class="pt-2">You Give</h3>
             <div class="row g-2">
-              <pokemon-trade-image class="col-3 " v-for="pokemonInstance in offer.wantList"
+              <pokemon-trade-image class="col-3 " v-for="pokemonInstance in offer.cardCreatorReceives"
                                    :pokemon-instance="pokemonInstance"></pokemon-trade-image>
             </div>
           </div>
@@ -115,7 +119,7 @@ export default {
             </label>
 
           </div>
-          <div v-if="offer?.tradeCard?.allowCustomOffers">
+          <div v-if="tradeCard?.allowCustomOffers">
             <div>
               <h3 class="pt-2">Trade Options</h3>
               <div class="form-check">
@@ -128,12 +132,12 @@ export default {
             </div>
             <div v-for="option in defaultWantOptions()" :key="option.key"
                  class="pt-0 pb-0                                                                    4nh">
-              <div v-if="onlySelected(option, offer.tradeCard.wantOptions)">
+              <div v-if="onlySelected(option, offer.wantOptions)">
                 <label class="form-label w-100">
                   {{ option.title }}
-                  <select v-model="offer.tradeCard.wantOptions[option.key]" :disabled="!alterDetails"
+                  <select v-model="offer.wantOptions[option.key]" :disabled="!alterDetails"
                           class="form-select">
-                    <option :selected="getVueSelected({option}, offer.tradeCard.wantOptions, selectOption)"
+                    <option :selected="getVueSelected({option}, offer.wantOptions, selectOption)"
                             v-for="selectOption in option.optionsArray" :value="selectOption">
                       {{ selectOption.selected }}
                     </option>
@@ -143,12 +147,12 @@ export default {
               </div>
             </div>
             <div v-for="option in defaultHaveOptions()" :key="option.key" class="pt-0 mt-0">
-              <div v-if="onlySelected(option, offer.tradeCard.haveOptions)">
+              <div v-if="onlySelected(option, offer.haveOptions)">
                 <label class="form-label w-100">
                   {{ option.title }}
-                  <select v-model="offer.tradeCard.haveOptions[option.key]" :disabled="!alterDetails"
+                  <select v-model="offer.haveOptions[option.key]" :disabled="!alterDetails"
                           class="form-select">
-                    <option :selected="getVueSelected({option}, offer.tradeCard.haveOptions, selectOption)"
+                    <option :selected="getVueSelected({option}, offer.haveOptions, selectOption)"
                             v-for="selectOption in option.optionsArray" value="1">
                       {{ selectOption.selected }}
                     </option>

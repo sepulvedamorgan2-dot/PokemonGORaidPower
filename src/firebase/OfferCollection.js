@@ -48,7 +48,6 @@ export class OfferCollection {
         return deleteDoc(offerDocRef);
     }
     static getUserOnlyOffersSnapshot(offerList, user) {
-
         return onSnapshot(OfferCollection.userOnlyOffersQuery(user), (snapshot) => {
             offerList.splice(0, offerList.length);
             snapshot.forEach(doc => {
@@ -59,8 +58,6 @@ export class OfferCollection {
         });
     }
     static submitOffer(offer) {
-        console.log(offer)
-        offer.dateCreated = serverTimestamp()
         const offerCollectionRef = OfferCollection.getCollection();
         return addDoc(offerCollectionRef, offer.toFirestore());
     }

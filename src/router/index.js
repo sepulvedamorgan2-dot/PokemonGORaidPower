@@ -43,13 +43,14 @@ const router = createRouter({
         pokemonListApi: {Type: Array, required: true},
         tradeCardList: {Type: Array, required: true},
       }
-    },{
-      path: '/offers',
+    },
+    {
+      path: '/offers/:pageTab(\\\\d+)?',
       name: 'Your Offers',
       component: ViewOffersView,
-      props: {
-        tradeCardList: {Type: Array, required: true},
-      }
+      props: (route) => ({
+        pageTab: route.params.pageTab ? Number(route.params.pageTab) : 0,
+      })
     },
 
   ],

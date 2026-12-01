@@ -18,6 +18,8 @@ import DualSearchAndDisplay from "@/Components/Universal/OffCanvasSearch/DualSea
 import wantListCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
 import {Offer} from "@/models/Offer.js";
 import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
+import {OfferCollection} from "@/firebase/OfferCollection.js";
+import {serverTimestamp} from "firebase/firestore";
 
 
 export default {
@@ -52,17 +54,13 @@ export default {
     CardContainer,
     AlertWithClose,
     ToggleButton,
-
-
   },
   data: function () {
     return {
       mode: 0,
       tradeCard: null,
       validation: false,
-      offerWantedList: [],
       customOfferList: [],
-      offerHaveList: [],
       offer: null
     }
   },
@@ -97,49 +95,36 @@ export default {
       return FLY_TOGGLE_IMAGE_ARRAY
     },
     validate() {
-      if ((!this.offerWantedList.length > 0 || !this.customOfferList.length > 0) && !this.offerHaveList.length > 0) {
+      if ((!this.offer.cardCreatorReceives.length > 0 || !this.customOfferList.length > 0) && !this.offer.offerCreatorReceives.length > 0) {
         this.validation = true
         return false;
       }
       this.validation = false
-      const offer = {
-        haveList: this.offerHaveList,
-        wantList: this.offerWantedList,
-        tradeCard: this.tradeCard,
-        lifetimeInMilliseconds: null
-      }
       for (const pokemonInstance of this.customOfferList) {
-        offer.wantList.push(pokemonInstance)
+        this.offer.cardCreatorReceives.push(pokemonInstance)
       }
-      this.offer = cloneDeep(offer)
 
       this.$refs.OfferTradeOffCanvas.$refs.OfferTradeOffCanvas.openOffCanvas();
       this.$refs.OfferTradeOffCanvas.$refs.OfferTradeOffCanvas.pageNumber = 1;
       return true;
     },
-    handleSubmitOffer(offer) {
+    async handleSubmitOffer(offer) {
+
+
+      if (!this.determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO)) {
+        return false;
+      }
+      offer.tradeCardId = this.tradeCard.id
+      offer.offerCreator = this.authUser.toFireStore()
+      offer.dateCreated = serverTimestamp()
+      offer.playerIdArray = [offer.cardCreator?.uid, this.authUser.uid]
       console.log(offer)
-      const offerToSubmit = new Offer({
-        flyingOrRemote: offer.tradeCard.flyingOrRemote,
-        offerCreatorReceives: offer.wantList,
-        cardCreatorReceives: offer.haveList,
-        // replacce with full user objects
-        // offerCreator: offer.tradeCard.creator,
-        title: offer.tradeCard.title,
-        // cardCreator: offer.tradeCard.creator,
-        offerLifetimeInMilliseconds: offer.lifetimeInMilliseconds,
-        offerCreator: this.authUser.toFireStore(),
-        playerIdArray: [offer.tradeCard.ownerUid, this.authUser.uid],
-        cardCreator: offer.tradeCard.owner,
-        haveOptions: offer.tradeCard.haveOptions,
-        wantOptions: offer.tradeCard.wantOptions,
-
+      //
+      //
+      OfferCollection.submitOffer(offer).then(() => {
+        this.$refs.OfferTradeOffCanvas.hideOffCanvas()
+        this.$emit('offer-submitted', offer)
       })
-
-      console.log('Unchanged Offer:', this.offer);
-      console.log('Offer Submitted:', offerToSubmit);
-      this.$emit('submitOffer', offerToSubmit);
-
     },
     addPokemonToList(pokemonInstance, list) {
       console.log(pokemonInstance);
@@ -154,7 +139,16 @@ export default {
   }
   ,
   mounted() {
+
     this.tradeCard = this.existingTradeCard.getUnreffedClone()
+    this.offer = new Offer({
+      flyingOrRemote: this.tradeCard.flyingOrRemote,
+      title: this.tradeCard.title,
+      cardCreator: this.tradeCard.owner,
+      haveOptions: this.tradeCard.haveOptions,
+      wantOptions: this.tradeCard.wantOptions,
+
+    })
   }
   ,
 
@@ -170,7 +164,7 @@ export default {
 
       </alert-with-close>
     </div>
-    <CardContainer  :custom-title="true">
+    <CardContainer :custom-title="true">
 
       <template v-slot:card-header-manuel>
         <div class="d-flex pt-1">
@@ -211,7 +205,7 @@ export default {
               <span class="fs-6">Any Offer</span>
             </div>
           </div>
-            <div v-if="mode ===1 && tradeCard.allowCustomOffers" class=" col col-md-2">
+          <div v-if="mode ===1 && tradeCard.allowCustomOffers" class=" col col-md-2">
             <div
                 class="d-flex horz-card-img img-fluid w-100 text-center align-items-center   justify-content-center border rounded-4 ">
 
@@ -233,11 +227,11 @@ export default {
           {
             'col col-md-2  ': true,
           }"
-                               :highlight="offerWantedList.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
+                               :highlight="offer.cardCreatorReceives.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
                                :pokemon-instance="pokemonInstance"
-                               :edit-mode="offerWantedList.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
+                               :edit-mode="offer.cardCreatorReceives.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
                                v-for="pokemonInstance in tradeCard.wantList.items" :key="pokemonInstance.pokemon.image"
-                               @clicked="mode === 1 ? addPokemonToList(pokemonInstance, offerWantedList) : null"></pokemon-trade-image>
+                               @clicked="mode === 1 ? addPokemonToList(pokemonInstance, offer.cardCreatorReceives) : null"></pokemon-trade-image>
         </div>
         <div v-if="customOfferList.length > 0">
           <div class="row ">
@@ -287,28 +281,33 @@ export default {
             'col col-md-2 rounded-4': true,
 
 
-          }" :highlight="offerHaveList.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
+          }" :highlight="offer.offerCreatorReceives.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
                                :pokemon-instance="pokemonInstance"
                                v-for="pokemonInstance in tradeCard.haveList.items"
                                :key="pokemonInstance.pokemon.image"
-                               :edit-mode="offerHaveList.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
-                               @clicked="mode === 1 ? addPokemonToList(pokemonInstance, offerHaveList) : null"></pokemon-trade-image>
+                               :edit-mode="offer.offerCreatorReceives.some(item => item.pokemon.image === pokemonInstance.pokemon.image)"
+                               @clicked="mode === 1 ? addPokemonToList(pokemonInstance, offer.offerCreatorReceives) : null"></pokemon-trade-image>
 
         </div>
 
       </template>
       <template #card-footer>
         <div class="pt-1">
-          <button v-if="mode === 0 && !authUser?.uid" type="button" class="btn btn-primary w-100 fs-5 rounded-4 rounded-top-1" @click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO())">
+          <button v-if="mode === 0 && !authUser?.uid" type="button"
+                  class="btn btn-primary w-100 fs-5 rounded-4 rounded-top-1"
+                  @click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO())">
             Join the Trade Hub to send an offer
           </button>
-          <button v-else-if="mode === 0" type="button"  class="btn btn-primary w-100  fs-4 rounded-4 rounded-top-1" @click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? mode = 1 : null">
+          <button v-else-if="mode === 0" type="button" class="btn btn-primary w-100  fs-4 rounded-4 rounded-top-1"
+                  @click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? mode = 1 : null">
             Make an Offer
           </button>
-          <offer-trade-off-canvas :title="[tradeCard?.title]" @offer-submitted="handleSubmitOffer" :offer="cloneDeep(offer)"
+          <offer-trade-off-canvas :title="[offer?.title]" :trade-card="cloneDeep(tradeCard)"
+                                  @offer-submitted="handleSubmitOffer" :offer="cloneDeep(offer)"
                                   ref="OfferTradeOffCanvas">
             <template #openButton>
-              <button @click="validate()" v-if="mode === 1" type="button" class="btn btn-success w-100 fs-4 rounded-4 rounded-top-1"
+              <button @click="validate()" v-if="mode === 1" type="button"
+                      class="btn btn-success w-100 fs-4 rounded-4 rounded-top-1"
               >
                 Confirm your offer
               </button>

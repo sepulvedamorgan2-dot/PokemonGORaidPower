@@ -4,6 +4,13 @@ import {serverTimestamp} from "firebase/firestore";
 export function Offer(data = {}) {
     this.id = data.id;
     this.status = data.status ?? 'Pending';
+
+    this.playerIdArray = data.playerIdArray ?? []
+    this.cardCreator = data.cardCreator ?? null
+    this.offerCreator = data.offerCreator ?? null
+    this.cardCreatorConfirmation = false
+    this.offerCreatorConfirmation = false
+    this.tradeCardId = data.tradeCardId ?? null
     this.title = data.title ?? 'My Trade Card';
     this.flyingOrRemote = data.flyingOrRemote ?? 'Cant Fly';
     this.dateCreated = data.dateCreated ?? null;
@@ -12,9 +19,6 @@ export function Offer(data = {}) {
     this.cardCreatorReceives = data.cardCreatorReceives ?? []
     this.haveOptions = data.haveOptions ?? null
     this.wantOptions = data.wantOptions ?? null
-    this.playerIdArray = data.playerIdArray ?? []
-    this.cardCreator = data.cardCreator ?? null
-    this.offerCreator = data.offerCreator ?? null
     this.toFirestore = function () {
         const offerCreatorReceives = [];
         for (const option of this.offerCreatorReceives) {
@@ -25,6 +29,9 @@ export function Offer(data = {}) {
             cardCreatorReceives.push(option.toFirestore());
         }
         return {
+            tradeCardId: this.tradeCardId,
+            offerCreatorConfirmation: this.offerCreatorConfirmation,
+            cardCreatorConfirmation: this.cardCreatorConfirmation,
             lifetimeInMilliseconds: this.lifetimeInMilliseconds,
             dateCreated: this.dateCreated,
             status: this.status,

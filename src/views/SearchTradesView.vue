@@ -12,12 +12,14 @@ import cloneDeep from "lodash.clonedeep";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
 import {Offer} from "@/models/Offer.js";
 import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
+import OfferSentModal from "@/Components/Universal/Modal/OfferSentModal.vue";
 
 
 export default {
   name: 'SearchTradesView',
 
   components: {
+    OfferSentModal,
     OfferTradeCard,
     TradeCard,
     SimpleTradeCard,
@@ -28,6 +30,7 @@ export default {
     return {
       tradeCardToView: null,
       results: [],
+      submittedOffer: null
     }
   },
   props: {
@@ -43,6 +46,9 @@ export default {
       default: null
     },
     determineUserAccess: {
+      default: null
+    },
+    offers: {
       default: null
     }
   },
@@ -67,12 +73,9 @@ export default {
       this.$refs.pageTab.tabNumber = 3;
     },
     handleOffer(offer) {
-      if (!this.determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO)) {
-        return false;
-      }
-      else {
-        OfferCollection.submitOffer(new Offer(offer));
-      }
+      this.submittedOffer = offer;
+      this.$refs.OfferSentModal.openModal();
+      this.$refs.pageTab.tabNumber = 2;
 
     }
 
@@ -86,7 +89,8 @@ export default {
 
   <!-- ee-->
 
-  <div class="container">
+  <div class="container" >
+    <offer-sent-modal ref="OfferSentModal" :offer="submittedOffer"></offer-sent-modal>
     <div>
       <page-tabs ref="pageTab">
         <template #pageOne>
@@ -117,7 +121,7 @@ export default {
           </button>
           <div class="row justify-content-center">
 
-            <offer-trade-card @submit-offer="handleOffer($event)" :user-pokemon-list="pokemonList" class="col-12 col-6-sm pt-2" :isNew="false" :pokemon-list-api="pokemonListApi" :pokemon-list="pokemonList"
+            <offer-trade-card @offer-submitted="handleOffer($event)" :user-pokemon-list="pokemonList" class="col-12 col-6-sm pt-2" :isNew="false" :pokemon-list-api="pokemonListApi" :pokemon-list="pokemonList"
                         :existing-trade-card="tradeCardToView">
 
             </offer-trade-card>

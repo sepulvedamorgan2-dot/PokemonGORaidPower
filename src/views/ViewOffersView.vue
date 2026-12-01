@@ -8,6 +8,7 @@ import {OfferCollection} from "@/firebase/OfferCollection.js";
 import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
 import OfferCard from "@/Components/OfferPageComponents/OfferCard.vue";
 import confirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
+import ConfirmActionModal from "@/Components/Universal/Modal/ConfirmActionModal.vue";
 
 
 export default {
@@ -21,6 +22,7 @@ export default {
     }
   },
   components: {
+    ConfirmActionModal,
     OfferCard,
     PokemonTradeImage,
     PageTabs,
@@ -32,23 +34,30 @@ export default {
 
   data: function () {
 
-    return {}
+    return {
+
+      modalType: null
+    }
   },
   props: {
     pokemonList: {type: Array, required: true},
     pokemonListApi: {type: Array, required: true},
     tradeCardList: {type: Array, required: true},
-    offers: {type: Array, required: true}
+    offers: {type: Array, required: true},
+    pageTab: {type: Number, required: false, default: null}
   },
-
   methods: {
-
   },
   inject: {
     authUser: {
       default: null,
     },
   },
+  mounted() {
+    if (this.pageTab) {
+      this.$refs.pageTab.tabNumber = this.pageTab;
+    }
+  }
 
 
 }
@@ -56,6 +65,9 @@ export default {
 
 <template>
   <div class="container">
+    <confirm-action-modal ref="confirmDeleteModal" :modal-danger="true" :item-to-emit="offerConfirmAction">
+
+    </confirm-action-modal>
     <div  class="row justify-content-center">
       <div class="col-12 col-lg-8 mt-3">
         <page-tabs :tab-array="['Received Offers', 'Outgoing Offers', 'Offer History']" ref="pageTab">
@@ -89,7 +101,7 @@ export default {
             <div class="row g-1">
               <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2"  v-show="offer.offerCreator.uid === authUser.uid && (offer.status === 'Pending' || offer.status === 'Accepted')"  :offer="offer">
                 <div v-if="offer.status === 'Pending'" class="d-flex pt-2">
-                  <button v-on:click="OfferCollection.deleteOffer(offer)" class="btn btn-outline-danger">
+                  <button v-on:click="$refs.confirmDeleteModal.openModal(() => OfferCollection.deleteOffer(offer)); modalType = 'delete'" class="btn btn-outline-danger">
                     Cancel And Delete Offer
                   </button>
                 </div>
