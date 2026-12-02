@@ -137,7 +137,7 @@ export default {
 <template>
   <div>
     <teleport to="#app">
-      <modal-container title="Confirm Deletion" ref="AccountModal">
+      <modal-container title="Sign in" ref="AccountModal">
         <template v-slot:header>
           <!--          <div class="modal-header py-2 bg-primary">-->
           <!--            <h5 class="modal-title text-white w-100 text-center ps-4 ">Account needed</h5>-->

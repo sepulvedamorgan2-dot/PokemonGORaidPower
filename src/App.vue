@@ -1,27 +1,24 @@
 <script>
-import {createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword} from "firebase/auth";
+import {onAuthStateChanged} from "firebase/auth";
 
 import NavbarMain from "@/Components/Universal/NavbarMain.vue";
-import {collection, doc, getDoc, onSnapshot, setDoc, query, where, getDocs} from "firebase/firestore";
 import {computed, shallowRef} from "vue"
 import {PokemonList} from "@/models/PokemonList.js"
 import {TradeCardList} from "@/models/TradeCardList.js";
-import DataFactory from "@/models/factories/DataFactory.js";
 import GameDataApi from "@/models/factories/GameDataApi.js";
-import {auth, db} from "@/firebase/index.js";
+import {auth} from "@/firebase/index.js";
 import {User} from "@/models/User.js";
 import {PokelistCollection} from "@/firebase/PokelistCollection.js";
-import {UserCollection as PokelisCollection, UserCollection} from "@/firebase/UserCollection.js";
+import {UserCollection} from "@/firebase/UserCollection.js";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
-import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
-import confirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
+
 import AccountModal from "@/Components/Universal/Modal/AccountModal.vue";
 
 export default {
   name: "App",
   components: {
     AccountModal,
-    ConfirmDeleteModal,
+
     NavbarMain,
   },
   data: function () {

@@ -46,17 +46,32 @@ export default {
     getBadgeClass(status) {
       let baseClass = 'badge rounded-pill border px-2 py-1 ';
       switch (status) {
-        case 'Pending':
+        case OfferCollection.PENDING_STATUS:
           baseClass += 'bg-typewater text-white';
           return baseClass;
-        case 'Accepted':
+        case OfferCollection.ACCEPTED_STATUS:
           baseClass += 'bg-success text-white';
           return baseClass;
-        case 'Declined':
+        case OfferCollection.DECLINED_STATUS:
           baseClass += 'bg-danger text-white';
           return baseClass;
-        case 'Completed':
+        case OfferCollection.COMPLETED_STATUS:
           baseClass += 'bg-success text-white';
+          return baseClass;
+        case OfferCollection.CANCELED_STATUS:
+          baseClass += 'bg-danger text-white';
+          return baseClass;
+        case OfferCollection.EXPIRED_STATUS:
+          baseClass += 'bg-secondary text-white';
+          return baseClass;
+        case OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS:
+          baseClass += 'bg-typedragon text-white';
+          return baseClass;
+        case OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS:
+          baseClass += 'bg-typedragon text-white';
+          return baseClass;
+        case OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS:
+          baseClass += 'bg-typedragon text-white';
           return baseClass;
       }
     }
@@ -131,7 +146,10 @@ export default {
               </div>
             </div>
 
-            <div v-if="offer.status === 'Accepted'">
+            <div v-if="offer.status === OfferCollection.COMPLETED_STATUS ||
+offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS ||
+                        offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
+                        offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS ">
               <h5>Contact Methods:</h5>
               <div v-if="authUser.uid === offer.offerCreator.uid">
                 <div v-for="social in getCardCreatorSocials(offer)" :key="social.platform" class="mb-1">

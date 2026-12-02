@@ -14,16 +14,16 @@ export default {
   },
   data: function () {
     return {
-      action: null
+      action: null,
     }
   },
   props: {
-    offer: {type: Offer, required: false},
-    cancelText: {type: String, required: false, default: "Cancel"},
-    confirmText: {type: String, required: false, default: "Confirm"},
-    modalDanger: {type: Boolean, required: false, default: false},
-    modalSuccess: {type: Boolean, required: false, default: false},
     itemToEmit: {type: Object, required: false, default: null},
+    title: {type: String, required: false, default: 'Confirm Action'},
+    bodyPrimaryText: {type: String, required: false, default: 'Are you sure you want to perform this action?'},
+    bodySecondaryText: {type: String, required: false, default: 'This action cannot be undone.'},
+    cancelText: {type: String, required: false, default: null},
+    confirmText: {type: String, required: false, default: null},
   },
   methods: {
     openModal(action) {
@@ -41,7 +41,7 @@ export default {
       <modal-container ref="ConfirmActionModal">
         <template v-slot:header>
           <div class="modal-header bg-primary">
-            <h5 class="modal-title text-white w-100 text-center ps-4 fs-4 ">Offer Summary</h5>
+            <h5 class="modal-title text-white w-100 text-center ps-4 py-0 fs-4 ">{{title}}</h5>
             <button type="button" class="btn-close" @click="$refs.ConfirmActionModal.hideModal()"
                     aria-label="Close"></button>
           </div>
@@ -49,28 +49,31 @@ export default {
         </template>
         <template v-slot:default>
           <div class="modal-body">
-            <slot name="modal-body">
-              <p>Are you sure you want to perform this action?</p>
-            </slot>
+            <div>
+              <h5 class="text-center fw-semibold">{{bodyPrimaryText}}</h5>
+              <p class="text-center pt-2 mb-0">{{bodySecondaryText}}</p>
+            </div>
 
           </div>
         </template>
         <template v-slot:footer>
-          <div class="modal-footer flex-nowrap gap-1">
+          <div class="modal-footer bg-primary-subtle flex-nowrap gap-1">
             <button
                 type="button"
-                class="btn btn-primary w-50 m-0 rounded-3"
-                :class="modalDanger ? 'btn-danger' : modalSuccess ? 'btn-success' : 'btn-primary'"
-                @click="action(); $refs.ConfirmActionModal.hideModal()"
+                class="btn btn-outline-primary w-50 m-0 rounded-3"
+                @click="$refs.ConfirmActionModal.hideModal()"
             >
-            {{ confirmText }}
+              Cancel
+
             </button>
             <button
                 type="button"
-                class="btn btn-primary w-50 m-0 rounded-3"
-                @click="$refs.ConfirmActionModal.hideModal()"
+                class="btn btn-primary  w-50 m-0 rounded-3"
+
+                @click="action(); $refs.ConfirmActionModal.hideModal()"
             >
-            {{ cancelText }}
+              Confirm
+
             </button>
           </div>
         </template>

@@ -1,7 +1,6 @@
 <script>
 
 import PokemonImageName from "@/Components/Universal/PokemonImageName.vue";
-import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
 
 export default {
@@ -9,8 +8,6 @@ export default {
   components: {
     PokemonImageName,
 
-
-    ConfirmDeleteModal,
   },
 
   props: {
@@ -87,8 +84,8 @@ export default {
       </div>
       <!--                delete button-->
       <div class="px-3">
-        <confirm-delete-modal :item="pokemonInstance"
-                              @delete-item="item => $emit('deleteItem', item)"></confirm-delete-modal>
+<!--        <confirm-delete-modal :item="pokemonInstance"-->
+<!--                              @delete-item="item => $emit('deleteItem', item)"></confirm-delete-modal>-->
       </div>
     </div>
 

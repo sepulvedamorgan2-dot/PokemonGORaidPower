@@ -7,21 +7,21 @@ import PageTabs from "@/Components/TradePageComponents/PageTabs.vue";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
 import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
 import OfferCard from "@/Components/OfferPageComponents/OfferCard.vue";
-import confirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 import ConfirmActionModal from "@/Components/Universal/Modal/ConfirmActionModal.vue";
+import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
+import ConfirmSuccessModal from "@/Components/Universal/Modal/SuccessModal.vue";
 
 
 export default {
   name: 'ViewOffersView',
   computed: {
-    confirmDeleteModal() {
-      return confirmDeleteModal
-    },
     OfferCollection() {
       return OfferCollection
     }
   },
   components: {
+    ConfirmSuccessModal,
+    ConfirmDeleteModal,
     ConfirmActionModal,
     OfferCard,
     PokemonTradeImage,
@@ -31,12 +31,15 @@ export default {
     ToggleCard,
     TradePage
   },
+  inject: {
+    authUser: {
+      default: null,
+    },
+  },
 
   data: function () {
-
     return {
-
-      modalType: null
+      offer: null,
     }
   },
   props: {
@@ -47,11 +50,29 @@ export default {
     pageTab: {type: Number, required: false, default: null}
   },
   methods: {
-  },
-  inject: {
-    authUser: {
-      default: null,
+    openDeclineModal(offer) {
+      this.$refs.confirmDeclineModal.openModal(() => OfferCollection.setOfferDeclined(offer))
     },
+    openCancelModal(offer) {
+      this.$refs.confirmCancelModal.openModal(() => OfferCollection.setOfferCanceled(offer))
+    },
+    openDeleteModal(offer) {
+      this.$refs.confirmDeleteModal.openModal(() => OfferCollection.deleteOffer(offer))
+    },
+    openSuccessModal(offer) {
+      this.$refs.confirmSuccessModal.openModal(() => OfferCollection.setOfferCompleted(offer, this.authUser))
+    },
+    openAcceptModal(offer) {
+      this.offer = offer
+      this.$refs.confirmAcceptModal.openModal(() => this.acceptOffer(offer))
+    },
+    //this is madness
+    async acceptOffer(offer) {
+      OfferCollection.setOfferCompleted(offer, this.authUser).then(() => {
+        console.log('TODO: Notify user that offer is accepted, and that' +
+            'their tradecard now needs to be updated');
+      })
+    }
   },
   mounted() {
     if (this.pageTab) {
@@ -65,33 +86,105 @@ export default {
 
 <template>
   <div class="container">
-    <confirm-action-modal ref="confirmDeleteModal" :modal-danger="true" :item-to-emit="offerConfirmAction">
 
-    </confirm-action-modal>
-    <div  class="row justify-content-center">
+    <confirm-delete-modal
+        title="Cancel Offer"
+        body-primary-text="Are you sure you want to cancel this offer?"
+        body-secondary-text="You will not be able to uncancel this offer"
+        confirm-text="Yes, Cancel Offer"
+        cancelText="Nevermind"
+        ref="confirmCancelModal">
+    </confirm-delete-modal>
+    <confirm-delete-modal
+        title="Decline Offer"
+        body-primary-text="Are you sure you want to decline this offer?"
+        body-secondary-text="This Action cannot be undone"
+        confirm-text="Yes, Decline Offer"
+        cancelText="Nevermind"
+        ref="confirmDeclineModal">
+    </confirm-delete-modal>
+    <confirm-delete-modal
+        title="Delete from History"
+        body-primary-text="Are you sure you want permenantly to delete this offer from your history?"
+        body-secondary-text="This Action cannot be undone"
+        confirm-text="Yes, Delete Offer"
+        cancelText="Nevermind"
+        ref="confirmDeleteModal">
+    </confirm-delete-modal>
+    <confirm-success-modal
+        title="Mark Offer Completed"
+        body-primary-text="Are you sure you want to mark this offer as completed?"
+        body-secondary-text="Status Will remain pending until the other party marks it as completed as well"
+        confirm-text="Yes, Mark Completed"
+        cancelText="Nevermind"
+        ref="confirmSuccessModal"
+    ></confirm-success-modal>
+    <confirm-success-modal @accept-offer="console.log(offer)"
+        :title="offer ? 'Accept ' + offer.offerCreator.displayName + `'s offer`: `Confirm Offer Details`"
+        confirm-text="Accept Offer"
+        cancelText="Go Back"
+        ref="confirmAcceptModal"
+    >
+      <template #default>
+
+        <div >
+          <h5>You'll Receive {{ offer?.offerCreator?.displayName }}'s:</h5>
+          <div class="mb-1">
+            <h4 v-for="option in offer?.wantOptions" :class="{
+                ['bg-'+option?.tagClass]: option?.tagClass !== 'd-none',
+                'd-none': option?.tagClass === 'd-none',}" class="col-auto badge me-1 mb-1 ">
+              {{ option?.selected }}
+            </h4>
+          </div>
+          <div class="row pb-1">
+            <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"
+                                 v-for="pokemon in offer?.cardCreatorReceives"
+                                 class="col-4"></pokemon-trade-image>
+          </div>
+          <h5 class="mb-0">You'll Give: </h5>
+          <div class="mb-1">
+            <h4 v-for="option in offer?.haveOptions" :class="{
+                ['bg-'+option?.tagClass]: option?.tagClass !== 'd-none',
+                'd-none': option?.tagClass === 'd-none',}" class="col-auto badge me-1 mb-1 ">
+              {{ option?.selected }}
+            </h4>
+          </div>
+          <div class="row">
+            <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"
+                                 v-for="pokemon in offer?.offerCreatorReceives"
+                                 class="col-4"></pokemon-trade-image>
+          </div>
+
+        </div>
+      </template>
+    </confirm-success-modal>
+    <div class="row justify-content-center">
       <div class="col-12 col-lg-8 mt-3">
         <page-tabs :tab-array="['Received Offers', 'Outgoing Offers', 'Offer History']" ref="pageTab">
           <template #pageOne>
-            <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2"  v-show="offer.cardCreator.uid === authUser.uid && (offer.status === 'Pending' || offer.status === 'Accepted')"  :offer="offer">
+            <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2" v-show="offer.cardCreator.uid === authUser.uid &&
+            (offer.status === OfferCollection.PENDING_STATUS ||
+             offer.status === OfferCollection.ACCEPTED_STATUS ||
+             offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS) ||
+             offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
+             offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS" :offer="offer">
               <div v-if="offer.status === 'Pending'" class="d-flex pt-2">
-                <button v-on:click="OfferCollection.setOfferDeclined(offer)" class="col-6 btn btn-outline-danger">
+                <button v-on:click="openDeclineModal(offer)" class="col-6 btn btn-outline-danger">
                   Decline
                 </button>
-                <button v-on:click="OfferCollection.setOfferAccepted(offer)" class="col-6  btn btn-success ms-1">Accept
+                <button v-on:click="openAcceptModal(offer)" class="col-6  btn btn-success ms-1">Accept
                   Offer
                 </button>
               </div>
-              <div v-if="offer.status === 'Accepted'" class="d-flex pt-2">
-                <button v-on:click="OfferCollection.setOfferPending(offer)" class="btn btn-outline-danger">
-                  Unaccept Offer
+              <div v-if="offer.status === OfferCollection.ACCEPTED_STATUS ||
+              offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS ||
+              offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
+              offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS" class="d-flex pt-2">
+                <button v-on:click="openCancelModal(offer)" class="btn btn-outline-danger">
+                  Cancel Offer
                 </button>
-                <button v-on:click="OfferCollection.setOfferCompleted(offer)" class="btn btn-success ms-1">
+                <button v-on:click="openSuccessModal(offer)" class="btn btn-success ms-1">
                   Mark Completed
-                </button>
-              </div>
-              <div v-if="offer.status === 'Declined'" class="d-flex pt-2">
-                <button v-on:click="OfferCollection.setOfferPending(offer)" class="btn btn-outline-danger">
-                  Revoke Decline
                 </button>
               </div>
             </offer-card>
@@ -99,15 +192,21 @@ export default {
           <template #pageTwo>
 
             <div class="row g-1">
-              <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2"  v-show="offer.offerCreator.uid === authUser.uid && (offer.status === 'Pending' || offer.status === 'Accepted')"  :offer="offer">
+              <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2" v-show="offer.offerCreator.uid === authUser.uid
+              && (offer.status === OfferCollection.PENDING_STATUS ||
+              offer.status === OfferCollection.ACCEPTED_STATUS ||
+              offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS ||
+              offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
+              offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS
+              )" :offer="offer">
                 <div v-if="offer.status === 'Pending'" class="d-flex pt-2">
-                  <button v-on:click="$refs.confirmDeleteModal.openModal(() => OfferCollection.deleteOffer(offer)); modalType = 'delete'" class="btn btn-outline-danger">
-                    Cancel And Delete Offer
+                  <button v-on:click="openCancelModal(offer)" class="btn btn-outline-danger">
+                    Cancel Offer
                   </button>
                 </div>
                 <div v-if="offer.status === 'Accepted'" class="d-flex pt-2">
-                  <button v-on:click="OfferCollection.deleteOffer(offer)" class="btn btn-outline-danger">
-                    Cancel And Delete Offer
+                  <button v-on:click="openDeclineModal(offer)" class="btn btn-outline-danger">
+                    Decline Offer
                   </button>
                 </div>
               </offer-card>
@@ -117,79 +216,18 @@ export default {
           <template #pageThree>
 
             <div class="row g-1">
-              <offer-card :offer="offer" v-for="offer in offers" class="col-12 col-md-6 pt-2"  v-show="offer.status === 'Declined' || offer.status === 'Completed'">
-                <div v-if="offer.status === 'Declined'" class="d-flex pt-2">
+              <offer-card :offer="offer" v-for="offer in offers" class="col-12 col-md-6 pt-2"
+                          v-show="offer.status === OfferCollection.DECLINED_STATUS ||
+                          offer.status === OfferCollection.COMPLETED_STATUS ||
+                          offer.status === OfferCollection.CANCELED_STATUS ||
+                          offer.status === OfferCollection.EXPIRED_STATUS">
+                <div class="d-flex pt-2">
+                  <button v-on:click="openDeleteModal(offer)" class=" col-12 btn btn-outline-danger">
+                    Delete From History
+                  </button>
+                </div>
 
-                  <button v-on:click="OfferCollection.deleteOffer(offer)" class=" col-6 btn btn-outline-danger">
-                    Delete Offer
-                  </button>
-                  <button v-if="authUser.uid === offer.cardCreator.uid" v-on:click="OfferCollection.setOfferPending(offer)" class="col-6  ms-1 btn btn-success">
-                    Revoke Decline
-                  </button>
-                </div>
-                <div v-if="offer.status === 'Completed'" class="d-flex pt-2">
-                  <button v-on:click="OfferCollection.setOfferPending(offer)" class="btn btn-outline-danger">
-                    Revoke Completion
-                  </button>
-                </div>
               </offer-card>
-<!--              <div v-for="offer in offers" class="col-12 col-md-6 pt-2">-->
-<!--                <div-->
-<!--                    v-if=" (offer.status === 'Accepted' || offer.status === 'Declined' || offer.status === 'Completed')"-->
-<!--                    class="card">-->
-<!--                  <div class="card-body">-->
-<!--                    <div>-->
-<!--                      <h2>{{ offer.title }}</h2>-->
-<!--                      <p class="card-text mb-1">Status: {{ offer.status }}</p>-->
-<!--                      <h5>You Receive {{ offer.offerCreator.displayName }}'s:</h5>-->
-<!--                      <div class="row pb-1">-->
-<!--                        <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"-->
-<!--                                             v-for="pokemon in offer.cardCreatorReceives"-->
-<!--                                             class="col-4"></pokemon-trade-image>-->
-<!--                      </div>-->
-<!--                      <h5>You Give: </h5>-->
-<!--                      <div class="row">-->
-<!--                        <pokemon-trade-image :no-preset-size="true" :pokemon-instance="pokemon"-->
-<!--                                             v-for="pokemon in offer.offerCreatorReceives"-->
-<!--                                             class="col-4"></pokemon-trade-image>-->
-<!--                      </div>-->
-<!--                      <div v-if="offer.status === 'Accepted' || offer.status === 'Completed'">-->
-<!--                        <h5>Contact Methods:</h5>-->
-<!--                        <div v-for="social in getSocials(offer)" :key="social.platform" class="mb-1">-->
-<!--                          &lt;!&ndash; Label above the box &ndash;&gt;-->
-<!--                          <label class="form-label t mb-1 text-capitalize">-->
-<!--                            {{ offer.offerCreator.displayName }}'s {{ social.platform }}-->
-<!--                          </label>-->
-
-<!--                          &lt;!&ndash; Rounded-4 clickable box &ndash;&gt;-->
-<!--                          <div-->
-<!--                              class="border rounded-4 force-hover py-2 px-3 d-flex align-items-center justify-content-between"-->
-<!--                              @click="copyText(social.handle)"-->
-<!--                          >-->
-<!--                            &lt;!&ndash; Invisible spacer to keep the text dead-center &ndash;&gt;-->
-<!--                            <i class="bi bi-copy opacity-0" aria-hidden="true"></i>-->
-<!--                            &lt;!&ndash; Centered code/handle &ndash;&gt;-->
-<!--                            <span class="fw-semibold">{{ social.handle }}</span>-->
-<!--                            &lt;!&ndash; Right-aligned Bootstrap copy icon &ndash;&gt;-->
-<!--                            <i class="bi bi-copy"></i>-->
-<!--                          </div>-->
-<!--                        </div>-->
-<!--                      </div>-->
-<!--                      <div v-if="offer.status === 'Accepted' && offer.cardCreator.uid === authUser.uid" class="d-flex pt-2">-->
-<!--                        <button v-on:click="OfferCollection.setOfferPending(offer)" class="btn btn-outline-danger">-->
-<!--                          Revoke Acceptance-->
-<!--                        </button>-->
-<!--                      </div>-->
-<!--                      <div v-if="offer.status === 'Declined' " class="d-flex pt-2">-->
-<!--                        <button v-on:click="OfferCollection.setOfferPending(offer)" class="btn btn-outline-danger">-->
-<!--                          Revoke Decline-->
-<!--                        </button>-->
-<!--                      </div>-->
-<!--                    </div>-->
-<!--                  </div>-->
-
-<!--                </div>-->
-<!--              </div>-->
             </div>
           </template>
 

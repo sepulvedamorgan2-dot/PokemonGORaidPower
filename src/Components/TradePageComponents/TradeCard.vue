@@ -4,7 +4,6 @@ import AddPokemonOffCanvas from "@/Components/Universal/OffCanvasSearch/AddPokem
 import CardContainer from "@/Components/Universal/CardContainer.vue";
 import PokemonTagsOffCanvas from "@/Components/Universal/OffCanvasSequences/PokemonTagsOffCanvas.vue";
 import CollapseArea from "@/Components/TradePageComponents/CollapseArea.vue";
-import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 import ImageWithDetails from "@/Components/Universal/ImageWithDetails.vue";
 import AlertWithClose from "@/Components/Universal/AlertWithClose.vue";
 import SelectList from "@/Components/TradePageComponents/SelectList.vue";
@@ -46,7 +45,6 @@ export default {
     CardContainer,
     PokemonTagsOffCanvas,
     CollapseArea,
-    ConfirmDeleteModal,
     ImageWithDetails,
     AlertWithClose,
     SelectList,
@@ -73,14 +71,6 @@ export default {
     },
   },
   watch: {
-    // existingTradeCard: {
-    //   handler: function (newVal) {
-    //     if (newVal) {``
-    //       this.tradeCard = newVal;
-    //     }
-    //   },
-    //   immediate: true
-    // },
     tradeCard: {
       handler: function (newVal) {
         this.tradeCard.updateOptionClasses();
@@ -220,8 +210,8 @@ export default {
           >
           </div>
           <div v-if="mode === 1 && !isNew">
-            <confirm-delete-modal @delete-item="$emit('deleteItem', tradeCard)" :item="{name: tradeCard.title}"><i
-                class="bi bi-trash-fill  p-2 force-hover fs-3 mt-3"></i></confirm-delete-modal>
+<!--            <confirm-delete-modal @delete-item="$emit('deleteItem', tradeCard)" :item="{name: tradeCard.title}"><i-->
+<!--                class="bi bi-trash-fill  p-2 force-hover fs-3 mt-3"></i></confirm-delete-modal>-->
           </div>
 
         </div>

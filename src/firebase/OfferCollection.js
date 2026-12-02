@@ -13,7 +13,16 @@ import {
 import {db} from "@/firebase/index.js";
 
 export class OfferCollection {
+    static PENDING_STATUS = 'Pending';
+    static EXPIRED_STATUS = 'Expired';
     static COLLECTION_NAME = 'offers';
+    static DECLINED_STATUS = 'Declined';
+    static CANCELED_STATUS = 'Canceled';
+    static ACCEPTED_STATUS = 'Accepted';
+    static COMPLETED_STATUS = 'Completed';
+    static PENDING_BOTH_CONFIRMATIONS_STATUS = 'Pending Both User Confirmations';
+    static PENDING_CARD_CREATOR_CONFIRMATION_STATUS = 'Pending Card Creator Confirmation';
+    static PENDING_OFFER_CREATOR_CONFIRMATION_STATUS = 'Pending Offer Creator Confirmation';
 
     static getCollection() {
         return collection(db, OfferCollection.COLLECTION_NAME);
@@ -29,19 +38,43 @@ export class OfferCollection {
     }
     static setOfferDeclined(offer) {
         const offerDocRef = OfferCollection.getDocument(offer);
-        return setDoc(offerDocRef, {status: 'Declined'}, {merge: true});
+        return setDoc(offerDocRef, {status: OfferCollection.DECLINED_STATUS}, {merge: true});
     }
-    static setOfferPending(offer) {
+    static setOfferCanceled(offer) {
         const offerDocRef = OfferCollection.getDocument(offer);
-        return setDoc(offerDocRef, {status: 'Pending'}, {merge: true});
+        return setDoc(offerDocRef, {status: OfferCollection.CANCELED_STATUS}, {merge: true});
     }
     static setOfferAccepted(offer) {
         const offerDocRef = OfferCollection.getDocument(offer);
-        return setDoc(offerDocRef, {status: 'Accepted'}, {merge: true});
+        return setDoc(offerDocRef, {status: OfferCollection.ACCEPTED_STATUS}, {merge: true});
     }
-    static setOfferCompleted(offer) {
+    static setOfferCompleted(offer, user) {
+        let offerCreatorConfirmation = Boolean(offer.offerCreatorConfirmation);
+        let cardCreatorConfirmation = Boolean(offer.cardCreatorConfirmation);
+        console.log(user)
+        if (offer.offerCreator.uid === user.uid) {
+            offerCreatorConfirmation = true
+        }
+        if (offer.cardCreator.uid === user.uid) {
+            cardCreatorConfirmation = true
+        }
+
+        let status = OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS
+
+        if (offerCreatorConfirmation && cardCreatorConfirmation) {
+            status = OfferCollection.COMPLETED_STATUS
+        } else if(offerCreatorConfirmation){
+            status = OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS
+        } else if (cardCreatorConfirmation) {
+            status = OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS
+        }
+
+
         const offerDocRef = OfferCollection.getDocument(offer);
-        return setDoc(offerDocRef, {status: 'Completed'}, {merge: true});
+        return setDoc(offerDocRef, {
+            status: status,
+            offerCreatorConfirmation: offerCreatorConfirmation,
+            cardCreatorConfirmation: cardCreatorConfirmation}, {merge: true});
     }
     static deleteOffer(offer) {
         const offerDocRef = OfferCollection.getDocument(offer);
