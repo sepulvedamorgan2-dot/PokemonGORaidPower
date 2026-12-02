@@ -171,12 +171,19 @@ export class TradeCardCollection {
         return deleteDoc(tradeCardDocRef);
     }
 
-    static addTradeCard(tradeCard, user) {
-        console.log(tradeCard)
-        tradeCard.owner = user.toFireStore();
-        tradeCard.ownerUid = user.uid;
+    static addTradeCard(tradeCard) {
         const tradeCardCollectionRef = TradeCardCollection.getCollection();
         return addDoc(tradeCardCollectionRef, tradeCard.toFirestore());
+    }
+    static CARD_STATUS_UNLISTED = 'Unlisted';
+    static CARD_STATUS_ACTIVE = 'Listed';
+    static CARD_STATUS_REQUIRES_ACTION = 'Needs Review';
+
+
+
+    static setTradeCardStatus(tradeCard, status) {
+        const tradeCardDocRef = TradeCardCollection.getTradeCardDoc(tradeCard);
+        return setDoc(tradeCardDocRef, {status: status}, {merge: true});
     }
 
     static updateTradeCard(tradeCard) {

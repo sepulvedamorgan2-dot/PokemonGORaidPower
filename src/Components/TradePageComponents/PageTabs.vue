@@ -19,10 +19,12 @@
 <template>
   <div ref="pageTabs">
     <div v-if="tabArray" class="row g-1 pt-2">
-      <div v-for="tab in tabArray" v-on:click="tabNumber = tabArray.indexOf(tab) + 1" class="col-6 col-sm-4">
+      <div v-for="tab in tabArray" v-on:click="tabNumber = tabArray.indexOf(tab) + 1" class="col-6 col-sm-4" :class="tabArray.indexOf(tab) + 1 > 1 && ((tabArray.indexOf(tab) + 1) % 2 !== 0  )? 'col-12 col-sm-4':''">
         <button
                 :class="{'btn btn-primary w-100 h-100 rounded-1': tabNumber === tabArray.indexOf(tab) + 1,
-                    'btn btn-outline-primary w-100 h-100 rounded-1': tabNumber !== tabArray.indexOf(tab) + 1}">
+                    'btn btn-outline-primary w-100 h-100 rounded-1': tabNumber !== tabArray.indexOf(tab) + 1}
+
+">
           {{ tab }}
         </button>
       </div>

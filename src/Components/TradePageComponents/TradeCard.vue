@@ -18,6 +18,7 @@ import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImag
 
 import ToggleButton from "@/Components/TradePageComponents/ToggleButton.vue";
 import {FLY_TOGGLE_IMAGE_ARRAY} from "@/models/ImageToggleArrays.js";
+import {serverTimestamp} from "firebase/firestore";
 
 
 export default {
@@ -165,8 +166,16 @@ export default {
         this.validation = true
         return false;
       }
-      this.$emit('addTradeCard', cardToAdd);
-      this.tradeCard = new TradeCard();
+      if (cardToAdd.title === '') {
+        cardToAdd.title = this.authUser.displayName + "'s Trade"
+      }
+      cardToAdd.owner = this.authUser.toFireStore()
+      cardToAdd.ownerUid = this.authUser.uid
+      cardToAdd.lastEdited = serverTimestamp()
+      cardToAdd.assignFeaturedPokemon()
+      console.log(cardToAdd)
+      // this.$emit('addTradeCard', cardToAdd);
+      // this.tradeCard = new TradeCard();
 
     }
   }
@@ -356,7 +365,8 @@ export default {
                                @dblclick="mode === 1 ? manageHaveRemove(pokemonInstance) : null"></pokemon-trade-image>
 
         </vue-draggable>
-        <button v-if="isNew" type="button" class="btn btn-primary w-100 rounded-4" @click="manageAdd(tradeCard)">Save
+        <button v-if="isNew" type="button" class="btn btn-primary w-100 rounded-4" @click="manageAdd(tradeCard)">
+          Save
           New
           Trade Card
         </button>

@@ -10,6 +10,7 @@ import OfferCard from "@/Components/OfferPageComponents/OfferCard.vue";
 import ConfirmActionModal from "@/Components/Universal/Modal/ConfirmActionModal.vue";
 import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 import ConfirmSuccessModal from "@/Components/Universal/Modal/SuccessModal.vue";
+import EmpyOfferListCard from "@/Components/SkeletonLoaders/EmptyListPlaceholders/EmpyOfferListCard.vue";
 
 
 export default {
@@ -20,6 +21,7 @@ export default {
     }
   },
   components: {
+    EmpyOfferListCard,
     ConfirmSuccessModal,
     ConfirmDeleteModal,
     ConfirmActionModal,
@@ -70,7 +72,7 @@ export default {
     async acceptOffer(offer) {
       OfferCollection.setOfferCompleted(offer, this.authUser).then(() => {
         console.log('TODO: Notify user that offer is accepted, and that' +
-            'their tradecard now needs to be updated');
+            'their tradecard now needs to be updated to be posted in the public search');
       })
     }
   },
@@ -162,6 +164,7 @@ export default {
       <div class="col-12 col-lg-8 mt-3">
         <page-tabs :tab-array="['Received Offers', 'Outgoing Offers', 'Offer History']" ref="pageTab">
           <template #pageOne>
+            <div class="row g-1">
             <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2" v-show="offer.cardCreator.uid === authUser.uid &&
             (offer.status === OfferCollection.PENDING_STATUS ||
              offer.status === OfferCollection.ACCEPTED_STATUS ||
@@ -188,6 +191,17 @@ export default {
                 </button>
               </div>
             </offer-card>
+              <empy-offer-list-card v-if="!offers.some(offer => offer.cardCreator.uid === authUser.uid &&
+               (offer.status === OfferCollection.PENDING_STATUS ||
+                offer.status === OfferCollection.ACCEPTED_STATUS ||
+                offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS ||
+                 offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
+                  offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS))" class="col-12 " message="You have no received offers"
+                                    call-to-action="Post a trade card to receive offers"
+                                    call-to-action-link="/trade-cards"
+
+              ></empy-offer-list-card>
+            </div>
           </template>
           <template #pageTwo>
 
@@ -210,6 +224,13 @@ export default {
                   </button>
                 </div>
               </offer-card>
+              <empy-offer-list-card v-if="!offers.some(offer => offer.offerCreator.uid === authUser.uid &&
+               (offer.status === OfferCollection.PENDING_STATUS ||
+                offer.status === OfferCollection.ACCEPTED_STATUS ||
+                offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS ||
+                 offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
+                  offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS))" class="col-12 " message="You have no outgoing offers"
+                                    call-to-action="Search player trade cards and create an offer"></empy-offer-list-card>
 
             </div>
           </template>
@@ -228,6 +249,15 @@ export default {
                 </div>
 
               </offer-card>
+              <empy-offer-list-card v-if="!offers.some(offer => offer.offerCreator.uid === authUser.uid &&
+                (offer.status === OfferCollection.DECLINED_STATUS ||
+                 offer.status === OfferCollection.COMPLETED_STATUS ||
+                 offer.status === OfferCollection.CANCELED_STATUS ||
+                 offer.status === OfferCollection.EXPIRED_STATUS))" class="col-12 " message="Your offer history is empty"
+                                    call-to-action="Search player trade cards and create an offer"
+                                    call-to-action-link="/search-trades"
+
+              ></empy-offer-list-card>
             </div>
           </template>
 

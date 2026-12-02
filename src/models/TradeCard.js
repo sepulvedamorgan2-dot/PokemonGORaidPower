@@ -15,7 +15,7 @@ export function TradeCard(data = {}) {
     this.owner = data.owner ?? '';
     this.id = data.id ?? null;
     this.lastEdited = data.lastEdited ?? null;
-    this.status = data.status ?? true;
+    this.status = data.status ?? TradeCardCollection.CARD_STATUS_UNLISTED;
     this.title = data.title ?? '';
     this.featuredPokemon = data.featuredPokemon ?? [];
     this.allBackgrounds = data.allBackgrounds ?? [];
@@ -123,7 +123,6 @@ export function TradeCard(data = {}) {
         this.allowCustomOffers = sourceCard.allowCustomOffers ?? this.allowCustomOffers;
         this.assignFeaturedPokemon();
         TradeCardCollection.updateTradeCard(this).then(() => {
-
             TradeCardListsCollection.updateTradeCardList(this, previousCard).then(() => {
                 console.log("Trade card and lists updated successfully.");
             }).catch((error) => {
@@ -183,6 +182,7 @@ export function TradeCard(data = {}) {
 
 
     this.toFirestore = function () {
+        this.assignFeaturedPokemon();
         if (this.title === '') {
             this.title = this.owner?.displayName + 's Trade';
         }
@@ -200,8 +200,6 @@ export function TradeCard(data = {}) {
             allowCustomOffers: this.allowCustomOffers,
             flyingOrRemote: this.flyingOrRemote,
             owner: this.owner,
-            // haveList: this.haveList,
-            // wantList: this.wantList,
             haveOptions: {
                 canFly: this.haveOptions?.canFly ?? 'Can Fly',
                 trinketUsage: this.haveOptions?.trinketUsage ?? 'No Trinket',
