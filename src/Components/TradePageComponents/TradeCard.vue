@@ -19,11 +19,15 @@ import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImag
 import ToggleButton from "@/Components/TradePageComponents/ToggleButton.vue";
 import {FLY_TOGGLE_IMAGE_ARRAY} from "@/models/ImageToggleArrays.js";
 import {serverTimestamp} from "firebase/firestore";
+import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 
 
 export default {
   name: 'TradeCard',
   computed: {
+    TradeCardCollection() {
+      return TradeCardCollection
+    },
     SearchAndDisplayView() {
       return SearchAndDisplayView
     },
@@ -174,8 +178,24 @@ export default {
       cardToAdd.lastEdited = serverTimestamp()
       cardToAdd.assignFeaturedPokemon()
       console.log(cardToAdd)
-      // this.$emit('addTradeCard', cardToAdd);
-      // this.tradeCard = new TradeCard();
+      this.$emit('addTradeCard', cardToAdd);
+      this.tradeCard = new TradeCard();
+    },
+    async listTradeCard(status) {
+
+      TradeCardCollection.setTradeCardStatus(this.tradeCard, status).then(() => {
+        this.tradeCard.status = status;
+      })
+    },
+    getStatusBadgeClass(tradeCard) {
+      if (tradeCard.status === TradeCardCollection.CARD_STATUS_ACTIVE) {
+        return 'bg-success';
+      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION) {
+        return 'bg-typefire';
+      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_UNLISTED) {
+        return 'bg-secondary';
+      }
+      return 'bg-secondary';
 
     }
   }
@@ -230,8 +250,16 @@ export default {
         <div class="d-flex pt-1">
           <fly-toggle style="max-width: 70px" :is-enabled="mode === 1" @emit-value="tradeCard.flyingOrRemote = $event"
                       :image-array="FLY_TOGGLE_IMAGE_ARRAY()" :property="tradeCard.flyingOrRemote"></fly-toggle>
+          <div>
           <h4 v-if="mode===0" class="fs-2 fw-bold pt-0 mb-0 text-capitalize text-start pb-0">
             {{ tradeCard.title }}</h4>
+            <div class="ps-0 mb-0" v-if="[TradeCardCollection.CARD_STATUS_ACTIVE,
+                 TradeCardCollection.CARD_STATUS_REQUIRES_ACTION,
+                  TradeCardCollection.CARD_STATUS_UNLISTED].includes(tradeCard.status) && mode === 0">
+              <span><span class="badge" :class="getStatusBadgeClass(tradeCard)">{{tradeCard.status}}</span></span>
+            </div>
+            </div>
+
           <label v-if="mode===1" class="form-label">
             Trade Card Title
             <input type="text" v-if="mode===1" style="border-width: 2px !important;"
@@ -365,6 +393,7 @@ export default {
                                @dblclick="mode === 1 ? manageHaveRemove(pokemonInstance) : null"></pokemon-trade-image>
 
         </vue-draggable>
+        <div>
         <button v-if="isNew" type="button" class="btn btn-primary w-100 rounded-4" @click="manageAdd(tradeCard)">
           Save
           New
@@ -374,6 +403,29 @@ export default {
                 @click="saveTradeCard()">Save
           Changes
         </button>
+          <div class="container-fluid px-0 pt-1" v-if="mode === 0">
+            <div class="row g-1">
+              <div class="col-6">
+                <button v-on:click="$emit('deleteItem', tradeCard)" type="button" class="btn btn-outline-danger w-100 rounded-4">
+                  Delete
+                  Trade Card
+                </button>
+              </div>
+              <div class="col-6" v-if="tradeCard.status !== TradeCardCollection.CARD_STATUS_ACTIVE">
+                <button v-on:click="listTradeCard(TradeCardCollection.CARD_STATUS_ACTIVE)" type="button" class="btn btn-primary w-100 rounded-4">
+                  List Trade Card
+                </button>
+              </div>
+              <div class="col-6" v-else>
+                <button v-on:click="listTradeCard(TradeCardCollection.CARD_STATUS_UNLISTED)" type="button" class="btn btn-secondary w-100 rounded-4">
+                  Unlist Trade Card
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
       </template>
     </CardContainer>
   </div>

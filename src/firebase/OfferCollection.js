@@ -11,6 +11,7 @@ import {
     where
 } from "firebase/firestore";
 import {db} from "@/firebase/index.js";
+import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 
 export class OfferCollection {
     static PENDING_STATUS = 'Pending';
@@ -57,6 +58,7 @@ export class OfferCollection {
         }
         if (offer.cardCreator.uid === user.uid) {
             cardCreatorConfirmation = true
+            TradeCardCollection.setTradeCardStatus({id:offer.tradeCardId}, TradeCardCollection.CARD_STATUS_REQUIRES_ACTION)
         }
 
         let status = OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS

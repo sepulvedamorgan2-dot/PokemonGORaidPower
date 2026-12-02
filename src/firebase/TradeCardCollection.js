@@ -27,8 +27,6 @@ import {
 
 export class TradeCardCollection {
     static collectionName = 'tradeCards';
-    static wantedCollectionName = 'wantedList';
-    static haveCollectionName = 'haveList';
 
     static getCollection() {
         return collection(db, TradeCardCollection.collectionName);
@@ -40,11 +38,12 @@ export class TradeCardCollection {
 
     static getRecentAppTradeCardsQuery() {
         return query(TradeCardCollection.getCollection(),
-            where('status', '==', true),
+            or (
+                where('status', '==', true),
+                where('status', '==', TradeCardCollection.CARD_STATUS_ACTIVE),
+            ),
             limit(20),
             orderBy('lastEdited', 'desc'),
-
-
         );
     }
 
@@ -106,40 +105,42 @@ export class TradeCardCollection {
     }
 
     static getQueryWithSearchParams(searchParams, listToSearch, fieldPath) {
-        const filters = [where('status', '==', true)];
+        const filters = [
+
+            where('status', '==', TradeCardCollection.CARD_STATUS_ACTIVE),
+        ];
 
         const items = listToSearch ? Array.from(listToSearch) : [];
         if (items.length > 0 && fieldPath) {
             filters.push(where(fieldPath, 'array-contains-any', items.slice(0, 30)));
         }
 
-        const canFlyArr = searchParams.filters.canFly?.firebaseArray ?? [];
-        if (searchParams.filters.canFly !== FLY_TOGGLE_IMAGE_DEFAULT && canFlyArr.length > 0) {
-            filters.push(where('flyingOrRemote', 'in', canFlyArr.slice(0, 30)));
+        const canFlyString = searchParams.filters.canFly?.firebaseArray ?? null;
+        if (searchParams.filters.canFly !== null) {
+            filters.push(where('flyingOrRemote', '==', canFlyString));
         }
         // const user = searchParams?.user;
         // if (user) {
         //     filters.push(where('ownerUid', '!=', user.uid));
         // }
 
-        const trinketArr = searchParams.filters.useTrinket?.firebaseArray ?? [];
-        if (searchParams.filters.useTrinket !== TRINKET_TOGGLE_IMAGE_DEFAULT && trinketArr.length > 0) {
-            const slicedTrinket = trinketArr.slice(0, 30);
-            console.log(slicedTrinket);
+        const isTrinketString = searchParams.filters.useTrinket?.firebaseArray ?? null;
+        if (searchParams.filters.useTrinket !== null) {
             filters.push(
                 or(
-                    where('wantOptions.trinketUsage.selected', 'in', slicedTrinket),
-                    where('haveOptions.trinketUsage.selected', 'in', slicedTrinket)
+                    where('wantOptions.trinketUsage.selected', '==', isTrinketString),
+                    where('haveOptions.trinketUsage.selected', '==', isTrinketString)
                 )
             );
 
         }
 
-        const isMirrorArr = searchParams.filters.isMirror?.firebaseArray ?? [];
-        if (searchParams.filters.isMirror !== MIRROR_TOGGLE_IMAGE_DEFAULT && isMirrorArr.length > 0) {
-            filters.push(where('wantOptions.mirrorTrades.selected', 'in', isMirrorArr.slice(0, 30)));
+        const isMirrorString = searchParams.filters.isMirror?.firebaseArray ?? null;
+        if (searchParams.filters.isMirror !== null) {
+            filters.push(where('wantOptions.mirrorTrades.selected', '==', isMirrorString));
         }
 
+        console.log("Filters applied: ", filters);
         return query(
             TradeCardCollection.getCollection(),
             and(...filters)

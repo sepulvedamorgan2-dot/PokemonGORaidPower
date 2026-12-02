@@ -33,16 +33,15 @@ export function User(data) {
         if (this.uid === false || this.uid === undefined || this.uid === null) {
             return [NOT_SIGNED_IN];
         }
+        const values = []
         for(const [key, value] of Object.entries(this.socialMedia)) {
             console.log(key, value);
-            if (value === '' || value === null || value === undefined) {
-                return [SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
-
+            if (value !== '' && value !== null && value !== undefined) {
+                return [SIGNED_IN_WITH_CONTACT_INFO, SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
             }
         }
-        if (!(this.displayName === '') && !(this.displayName === '')) {
-            return [SIGNED_IN_WITH_CONTACT_INFO, SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
-        }
+        return [SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
+
         return undefined;
     }
 }

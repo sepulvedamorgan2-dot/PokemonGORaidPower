@@ -18,6 +18,7 @@ export default {
     }
   },
 
+
   components: {
     SimpleTradeCardSkeleton,
     SimpleTradeCard,
@@ -52,8 +53,7 @@ export default {
     this.loading = false
   }, methods: {
     addTradeCard(tradeCard) {
-      tradeCard.owner = this.authUser.toFireStore();
-      TradeCardCollection.addTradeCard(tradeCard, this.authUser).then((tradeCardRef) => {
+      TradeCardCollection.addTradeCard(tradeCard).then((tradeCardRef) => {
         console.log('Trade card added to Firestore:', tradeCardRef);
         TradeCardListsCollection.setTradeCardLists(tradeCard, tradeCardRef)
       })
@@ -66,8 +66,20 @@ export default {
     handleDelete(tradeCard) {
       this.$refs.pageTab.tabNumber = 1;
       TradeCardCollection.deleteTradeCard(this.tradeCardToEdit);
+    },
+    getStatusBadgeClass(tradeCard) {
+      if (tradeCard.status === TradeCardCollection.CARD_STATUS_ACTIVE) {
+        return 'bg-success';
+      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION) {
+        return 'bg-typefire';
+      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_UNLISTED) {
+        return 'bg-secondary';
+      }
+      return 'bg-secondary';
+
     }
-  }
+  },
+
 
 
 }
@@ -129,6 +141,13 @@ export default {
             <simple-trade-card :haveFlightInfo="false"
                                v-on:click="openTradeCard(tradeCard)"
                                :key="tradeCard.id" :trade-card="tradeCard">
+              <template #extra-info>
+                <div class="ps-2 mb-0" v-if="[TradeCardCollection.CARD_STATUS_ACTIVE,
+                 TradeCardCollection.CARD_STATUS_REQUIRES_ACTION,
+                  TradeCardCollection.CARD_STATUS_UNLISTED].includes(tradeCard.status)">
+                  <span>Status: <span class="badge" :class="getStatusBadgeClass(tradeCard)">{{tradeCard.status}}</span></span>
+                </div>
+              </template>
             </simple-trade-card>
           </div>
 

@@ -60,16 +60,16 @@ export default {
            aria-label="Toggle navigation">
         </i>
       </div>
-      <div class="navbar-collapse collapse" id="navbarCollapse">
+      <div class="navbar-collapse collapse " id="navbarCollapse">
         <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
+          <li class="nav-item" >
             <router-link  @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)" class="nav-link text-white"  :to="authUser?.uid ? '/' : {}">Poke-List</router-link>
           </li>
-          <li class="nav-item">
-            <router-link @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)" class="nav-link text-white" :to="authUser?.uid ? '/trade-cards' : {}">Trade Cards</router-link>
+          <li class="nav-item" >
+            <router-link  @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)" class="nav-link text-white" :to="authUser?.uid ? '/trade-cards' : {}">Trade Cards</router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link text-white" to="/search-trades">Search Trades</router-link>
+            <router-link  class="nav-link text-white" to="/search-trades">Search Trades</router-link>
           </li>
 
           <li class="nav-item d-none d-sm-block">

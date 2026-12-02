@@ -11,6 +11,7 @@ import ConfirmActionModal from "@/Components/Universal/Modal/ConfirmActionModal.
 import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 import ConfirmSuccessModal from "@/Components/Universal/Modal/SuccessModal.vue";
 import EmpyOfferListCard from "@/Components/SkeletonLoaders/EmptyListPlaceholders/EmpyOfferListCard.vue";
+import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 
 
 export default {
@@ -73,6 +74,7 @@ export default {
       OfferCollection.setOfferCompleted(offer, this.authUser).then(() => {
         console.log('TODO: Notify user that offer is accepted, and that' +
             'their tradecard now needs to be updated to be posted in the public search');
+
       })
     }
   },

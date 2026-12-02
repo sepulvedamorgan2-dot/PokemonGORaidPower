@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import {createRouter, createWebHashHistory, createWebHistory} from 'vue-router'
 import PokeList from "@/views/PokeList.vue";
 import RaidTeams from "@/views/RaidTeams.vue";
 import TradeCardView from "@/views/TradeCardView.vue";

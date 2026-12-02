@@ -48,11 +48,13 @@ export default {
                        :is-enabled="false" :property="tradeCard.flyingOrRemote"></toggle-button>
         <div>
         <h4 class="fs-3 fw-bold  mb-0 text-capitalize text-start pb-0 pt-1">{{ tradeCard?.title }}</h4>
-
         </div>
       </div>
     </template>
     <template #card-body>
+      <slot name="extra-info">
+
+      </slot>
       <div class="p-1">
         <h4 v-for="option in allOptionEntries()" :class="{
                 ['bg-'+option.tagClass]: option.tagClass !== 'd-none',
@@ -72,7 +74,7 @@ export default {
           <slot name="card-body-button">
             <div class="row pt-2">
               <div class="col-12">
-                <button class="btn btn-primary w-100 rounded-4">See Full Trade</button>
+                <button class="btn btn-primary w-100 rounded-4">View Full Trade</button>
               </div>
 
             </div>

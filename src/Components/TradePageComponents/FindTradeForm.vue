@@ -138,7 +138,7 @@ export default {
 
 <template>
   <div class="row justify-content-center">
-    <div class="col-12 col-sm-8 col-md-6 col-lg-5 col-xl-5 mt-3">
+    <div class="col-12 col-sm-9 col-md-7  col-lg-5 col-xl-5 mt-3">
       <div class="card ">
         <div class="card-body ">
           <h1>Search Trades</h1>

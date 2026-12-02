@@ -40,7 +40,7 @@ export default {
       <slot name="card-body">
       </slot>
     </div>
-    <div v-if="$slots['card-footer']" class="card-footer p-2 p-sm-2">
+    <div v-if="$slots['card-footer']" class="card-footer bg-lighter p-2 p-sm-2">
       <slot name="card-footer">
       </slot>
     </div>
