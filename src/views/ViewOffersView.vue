@@ -86,6 +86,29 @@ export default {
     if (this.pageTab) {
       this.$refs.pageTab.tabNumber = this.pageTab;
     }
+  },
+  watch: {
+    offers: {
+      handler: function () {
+        console.log(this.offers[0] !== null)
+        if(this.offers){
+          for(const offer of this.offers){
+            const msPerDay = 1000 * 60 * 60 * 24;
+            console.log(offer.dateCreated.toMillis())
+            console.log(Date.now())
+            console.log(offer.lifetimeInMilliseconds / msPerDay)
+            if (offer.status === OfferCollection.PENDING_STATUS && Date.now()  > offer.dateCreated.toMillis() +  offer.lifetimeInMilliseconds) {
+              OfferCollection.setOfferExpired(offer).then(() => {
+                console.log('Offer has expired and status updated to "Expired".');
+              }).catch((error) => {
+                console.error('Error updating offer status to "Expired":', error);
+              });
+            }
+          }
+
+        }
+      }, deep: true
+    }
   }
 
 
@@ -182,7 +205,7 @@ export default {
 
           </div>
         </div>
-        <div v-else-if="offers[0] === null">
+        <div v-else-if="offers[0] === false || offers[0] === null && authUser?.uid === false">
          not logged in
 
         </div>
@@ -211,7 +234,7 @@ export default {
                 <button v-on:click="openCancelModal(offer)" class="btn btn-outline-danger">
                   Cancel Offer
                 </button>
-                <button v-on:click="openSuccessModal(offer)" class="btn btn-success ms-1">
+                <button v-if="!offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS" v-on:click="openSuccessModal(offer)" class="btn btn-success ms-1">
                   Mark Completed
                 </button>
               </div>
@@ -243,9 +266,15 @@ export default {
                     Cancel Offer
                   </button>
                 </div>
-                <div v-if="offer.status === 'Accepted'" class="d-flex pt-2">
-                  <button v-on:click="openDeclineModal(offer)" class="btn btn-outline-danger">
-                    Decline Offer
+                <div v-if="offer.status === OfferCollection.ACCEPTED_STATUS ||
+              offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS ||
+              offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
+              offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS" class="d-flex pt-2">
+                  <button v-on:click="openCancelModal(offer)" class="btn btn-outline-danger">
+                    Cancel Offer
+                  </button>
+                  <button v-if="offer.status !== OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS" v-on:click="openSuccessModal(offer)" class="btn btn-success ms-1">
+                    Mark Completed
                   </button>
                 </div>
               </offer-card>
@@ -272,17 +301,17 @@ export default {
                     Delete From History
                   </button>
                 </div>
-
               </offer-card>
-              <empy-offer-list-card v-if="!offers.some(offer => offer.offerCreator.uid === authUser.uid &&
-                (offer.status === OfferCollection.DECLINED_STATUS ||
-                 offer.status === OfferCollection.COMPLETED_STATUS ||
-                 offer.status === OfferCollection.CANCELED_STATUS ||
-                 offer.status === OfferCollection.EXPIRED_STATUS))" class="col-12 " message="Your offer history is empty"
+              <empy-offer-list-card v-if="!offers.some(offerSome =>
+                (offerSome.status === OfferCollection.DECLINED_STATUS ||
+                 offerSome.status === OfferCollection.COMPLETED_STATUS ||
+                 offerSome.status === OfferCollection.CANCELED_STATUS ||
+                 offerSome.status === OfferCollection.EXPIRED_STATUS))" class="col-12 " message="Your offer history is empty"
                                     call-to-action="Search player trade cards and create an offer"
                                     call-to-action-link="/search-trades"
 
               ></empy-offer-list-card>
+
             </div>
           </template>
 

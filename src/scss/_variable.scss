@@ -1,4 +1,4 @@
-
+$success: green;
 $primary: #3B2951;
 $secondary: #5a6c77;
 $card-cap-bg: #EAE4F1;
@@ -29,7 +29,7 @@ $theme-colors: (
         "primary": $primary,
         "secondary": $secondary,
         "lighter": $lighter,
-        "success": green,
+        "success": $success,
         "info": #005ea2,
         "warning": yellow,
         "danger": red,

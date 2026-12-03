@@ -137,7 +137,7 @@ export default {
 <template>
   <div>
     <teleport to="#app">
-      <modal-container title="Sign in" ref="AccountModal">
+      <modal-container :block-click-outside="true" title="Sign in" ref="AccountModal">
         <template v-slot:header>
           <!--          <div class="modal-header py-2 bg-primary">-->
           <!--            <h5 class="modal-title text-white w-100 text-center ps-4 ">Account needed</h5>-->

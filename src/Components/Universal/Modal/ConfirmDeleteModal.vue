@@ -35,7 +35,7 @@ export default {
         <template v-slot:default>
           <div class="modal-body">
             <slot>
-              <div>
+              <div class="px-sm-5">
                 <h5 class="text-center fw-semibold">
                   {{ bodyPrimaryText ? bodyPrimaryText : 'Are you sure you want to delete this?' }}</h5>
                 <p class="text-center pt-2 mb-0">

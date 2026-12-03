@@ -33,7 +33,7 @@ export default {
 <template>
   <div class="placeholder-glow">
     <div class="container-fluid px-0">
-      <div class="row g-1">
+      <div class="row pt-2 g-1">
         <div class="col-6 col-sm-4" v-for="tab in getTabCount" :key="tab" :class="tabArray.indexOf(tab) + 1 > 1 && ((tabArray.indexOf(tab) + 1) % 2 !== 0  )? 'col-12 col-sm-4':''">
           <button class="btn btn-outline-primary placeholder w-100 rounded-1"></button>
         </div>

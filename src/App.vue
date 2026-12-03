@@ -13,10 +13,12 @@ import {UserCollection} from "@/firebase/UserCollection.js";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
 
 import AccountModal from "@/Components/Universal/Modal/AccountModal.vue";
+import ToastContainer from "@/Components/Universal/Toast/ToastContainer.vue";
 
 export default {
   name: "App",
   components: {
+    ToastContainer,
     AccountModal,
 
     NavbarMain,
@@ -57,7 +59,9 @@ export default {
         }
         return false;
       }
-
+    },
+    fireGlobalToast(message, icon, backgroundColor) {
+      this.$refs.globalToast.fire(message, icon, backgroundColor);
     }
 
   }, async created() {
@@ -93,15 +97,15 @@ export default {
                     });
               }
             }).then(() => {
-              UserCollection.syncUser(firebaseUser.uid, this.user)
-            }).then(() => {
-             PokelistCollection.getSnapShot(this.pokemonList, this.user)
-
-              OfferCollection.getUserOnlyOffersSnapshot(this.offers, this.user)
-              console.log(this.user.determineUserAccess())
-            }).catch(error => {
-              console.error('Error synchronizing user data with Firestore:', error);
-            });
+          UserCollection.syncUser(firebaseUser.uid, this.user)
+          }).then(() => {
+            PokelistCollection.getSnapShot(this.pokemonList, this.user)
+            OfferCollection.getUserOnlyOffersSnapshot(this.offers, this.user)
+            console.log(this.user.determineUserAccess())
+          }).then(() => {
+          }).catch(error => {
+            console.error('Error synchronizing user data with Firestore:', error);
+          });
       } else {
         console.log('No user is signed in.');
         this.user = new User({uid: false})
@@ -119,10 +123,11 @@ export default {
       authUser: computed(() => this.user),
       pokemonList: computed(() => this.pokemonList),
       offers: computed(() => this.offers),
-      test: computed(() => this.test),
       setProfileDetails: computed(() => this.setProfileDetailsOffCanvas),
       profileSignInOffCanvas: computed(() => this.profileSignInOffCanvas),
       determineUserAccess: computed(() => this.determineUserAccess),
+      fireGlobalToast: computed(() => this.fireGlobalToast)
+
 
     }
   }
@@ -131,9 +136,12 @@ export default {
 </script>
 
 <template>
-  <NavbarMain pageTitle="Pokemon Go Raid Power"/>
+
+  <NavbarMain  pageTitle="Pokemon Go Raid Power"/>
+  <toast-container ref="globalToast"></toast-container>
   <account-modal :user="user" ref="accountModal"></account-modal>
-  <router-view :trade-card-list="tradeCardList" :pokemon-list-api="pokemonListAPI" :pokemon-team-list="pokemonTeamList"
+
+  <router-view  :trade-card-list="tradeCardList" :pokemon-list-api="pokemonListAPI" :pokemon-team-list="pokemonTeamList"
                :pokemon-list="pokemonList" :offers="offers"></router-view>
 </template>
 

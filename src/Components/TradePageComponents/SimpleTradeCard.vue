@@ -55,7 +55,7 @@ export default {
       <slot name="extra-info">
 
       </slot>
-      <div class="p-1">
+      <div class="p-1 pb-0 pe-0">
         <h4 v-for="option in allOptionEntries()" :class="{
                 ['bg-'+option.tagClass]: option.tagClass !== 'd-none',
                 'd-none': option.tagClass === 'd-none',}" class=" col-auto badge me-1 mb-1 ">
@@ -74,7 +74,7 @@ export default {
           <slot name="card-body-button">
             <div class="row pt-2">
               <div class="col-12">
-                <button class="btn btn-primary w-100 rounded-4">View Full Trade</button>
+                <button class="btn btn-primary w-100 rounded-4 rounded-top-1">View Full Trade</button>
               </div>
 
             </div>

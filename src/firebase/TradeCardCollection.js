@@ -11,7 +11,7 @@ import {
     getDocs,
     limit,
     and,
-    or, orderBy
+    or, orderBy, serverTimestamp
 } from "firebase/firestore";
 import {UserCollection} from "@/firebase/UserCollection.js";
 import {db} from "@/firebase/index.js";
@@ -177,7 +177,16 @@ export class TradeCardCollection {
     static CARD_STATUS_ACTIVE = 'Listed';
     static CARD_STATUS_REQUIRES_ACTION = 'Needs Review';
 
-
+    static pushTradeCardToTop(tradeCard) {
+        if (!tradeCard.lastEdited) return false;
+        const date = tradeCard.lastEdited.toDate().toDateString();
+        const today = new Date().toDateString();
+        if (date === today) {
+            return new Promise((resolve) => resolve(false));
+        }
+        const tradeCardDocRef = TradeCardCollection.getTradeCardDoc(tradeCard);
+        return setDoc(tradeCardDocRef, {lastEdited: serverTimestamp()}, {merge: true});
+    }
 
     static setTradeCardStatus(tradeCard, status) {
         const tradeCardDocRef = TradeCardCollection.getTradeCardDoc(tradeCard);

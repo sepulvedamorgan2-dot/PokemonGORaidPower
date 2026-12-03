@@ -14,7 +14,7 @@ export default {
   props: {
 
     title: {String, required: false},
-    haveArrow: Boolean,
+    blockClickOutside: {type: Boolean, required: false, default: false},
 
   },
 
@@ -36,10 +36,17 @@ export default {
     }
 
   }, mounted() {
-    this.bsModal = new Modal(this.$refs.modal, {
-      backdrop: 'static',
-      keyboard: false,
-    })
+    if(this.blockClickOutside){
+      this.bsModal = new Modal(this.$refs.modal, {
+        backdrop: 'static',
+        keyboard: false,
+      })
+    } else {
+      this.bsModal = new Modal(this.$refs.modal, {
+
+      })
+    }
+
   },
 
   computed: {},

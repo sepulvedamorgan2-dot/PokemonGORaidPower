@@ -45,6 +45,10 @@ export class OfferCollection {
         const offerDocRef = OfferCollection.getDocument(offer);
         return setDoc(offerDocRef, {status: OfferCollection.CANCELED_STATUS}, {merge: true});
     }
+    static setOfferExpired(offer) {
+        const offerDocRef = OfferCollection.getDocument(offer);
+        return setDoc(offerDocRef, {status: OfferCollection.EXPIRED_STATUS}, {merge: true});
+    }
     static setOfferAccepted(offer) {
         const offerDocRef = OfferCollection.getDocument(offer);
         return setDoc(offerDocRef, {status: OfferCollection.ACCEPTED_STATUS}, {merge: true});

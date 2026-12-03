@@ -47,6 +47,9 @@ export default {
     authUser: {
       default: null
     },
+    fireGlobalToast: {
+      default: null
+    }
 
   }, async created() {
     await TradeCardCollection.syncTradeCards(this.tradeCardList, this.authUser)
@@ -56,16 +59,20 @@ export default {
       TradeCardCollection.addTradeCard(tradeCard).then((tradeCardRef) => {
         console.log('Trade card added to Firestore:', tradeCardRef);
         TradeCardListsCollection.setTradeCardLists(tradeCard, tradeCardRef)
+      }).finally(() => {
+        this.fireGlobalToast('Trade card saved successfully!', 'bi-check-circle', 'bg-toast')
+        this.$refs.pageTab.tabNumber = 1
       })
-      this.$refs.pageTab.tabNumber = 1
+
     }, async openTradeCard(tradeCard) {
       this.tradeCardToEdit = tradeCard;
       await TradeCardListsCollection.getTradeCardLists(this.tradeCardToEdit);
       this.$refs.pageTab.tabNumber = 3;
     },
-    handleDelete(tradeCard) {
+    async handleDelete(tradeCard) {
       this.$refs.pageTab.tabNumber = 1;
-      TradeCardCollection.deleteTradeCard(this.tradeCardToEdit);
+      await TradeCardCollection.deleteTradeCard(this.tradeCardToEdit);
+      this.fireGlobalToast('Trade card deleted successfully!', 'bi-check-circle', 'bg-toast')
     },
     getStatusBadgeClass(tradeCard) {
       if (tradeCard.status === TradeCardCollection.CARD_STATUS_ACTIVE) {
@@ -130,7 +137,7 @@ export default {
       <div v-else>
         <div class="card mb-2">
           <div class="card-body">
-            <h1 class="pb-0">Your Trade Cards</h1>
+            <h1 class="pb-0" >Your Trade Cards</h1>
             <p class="pt-0 mb-0 fs-5">{{ tradeCardList.items.length }} active trade cards</p>
           </div>
         </div>
