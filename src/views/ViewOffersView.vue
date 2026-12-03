@@ -12,6 +12,8 @@ import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.
 import ConfirmSuccessModal from "@/Components/Universal/Modal/SuccessModal.vue";
 import EmpyOfferListCard from "@/Components/SkeletonLoaders/EmptyListPlaceholders/EmpyOfferListCard.vue";
 import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
+import PageTabsSkeleton from "@/Components/SkeletonLoaders/PageTabsSkeleton.vue";
+import OfferSkeleton from "@/Components/SkeletonLoaders/OfferSkeleton.vue";
 
 
 export default {
@@ -22,6 +24,8 @@ export default {
     }
   },
   components: {
+    OfferSkeleton,
+    PageTabsSkeleton,
     EmpyOfferListCard,
     ConfirmSuccessModal,
     ConfirmDeleteModal,
@@ -164,8 +168,27 @@ export default {
     </confirm-success-modal>
     <div class="row justify-content-center">
       <div class="col-12 col-lg-8 mt-3">
-        <page-tabs :tab-array="['Received Offers', 'Outgoing Offers', 'Offer History']" ref="pageTab">
+
+        <div v-if="offers[0] === null">
+         <page-tabs-skeleton tabCount="3"></page-tabs-skeleton>
+          <div class="row g-2">
+
+            <div class="col-12 col-md-6 pt-2">
+              <offer-skeleton></offer-skeleton>
+            </div>
+            <div class="col-12 col-md-6 pt-2">
+              <offer-skeleton></offer-skeleton>
+            </div>
+
+          </div>
+        </div>
+        <div v-else-if="offers[0] === null">
+         not logged in
+
+        </div>
+        <page-tabs v-else :tab-array="['Received Offers', 'Outgoing Offers', 'Offer History']" ref="pageTab">
           <template #pageOne>
+
             <div class="row g-1">
             <offer-card v-for="offer in offers" class="col-12 col-md-6 pt-2" v-show="offer.cardCreator.uid === authUser.uid &&
             (offer.status === OfferCollection.PENDING_STATUS ||

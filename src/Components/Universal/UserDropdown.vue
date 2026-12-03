@@ -38,7 +38,9 @@ export default {
   },
   computed: {
     getNotificationNumber() {
-      return this.offers.filter(offer => offer.status === 'Pending' && offer.offerCreator.uid !== this.authUser?.uid).length;
+      if(this.offers[0] !== null) {
+        return this.offers.filter(offer => offer.status === 'Pending' && offer.offerCreator.uid !== this.authUser?.uid).length;
+      }
     }
   }
 }

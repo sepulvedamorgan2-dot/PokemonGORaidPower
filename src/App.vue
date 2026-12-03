@@ -28,7 +28,7 @@ export default {
       pokemonTeamList: null,
       pokemonListAPI: shallowRef([]),
       tradeCardList: new TradeCardList(),
-      offers: [],
+      offers: [null],
       user: new User(false),
       username: '',
       password: '',
@@ -96,6 +96,7 @@ export default {
               UserCollection.syncUser(firebaseUser.uid, this.user)
             }).then(() => {
              PokelistCollection.getSnapShot(this.pokemonList, this.user)
+
               OfferCollection.getUserOnlyOffersSnapshot(this.offers, this.user)
               console.log(this.user.determineUserAccess())
             }).catch(error => {
@@ -104,6 +105,7 @@ export default {
       } else {
         console.log('No user is signed in.');
         this.user = new User({uid: false})
+        this.offers = [false]
         this.pokemonList.items = []
         console.log(this.user.determineUserAccess())
 

@@ -38,10 +38,7 @@ export class TradeCardCollection {
 
     static getRecentAppTradeCardsQuery() {
         return query(TradeCardCollection.getCollection(),
-            or (
-                where('status', '==', true),
-                where('status', '==', TradeCardCollection.CARD_STATUS_ACTIVE),
-            ),
+            where('status', '==', TradeCardCollection.CARD_STATUS_ACTIVE),
             limit(20),
             orderBy('lastEdited', 'desc'),
         );
@@ -116,7 +113,7 @@ export class TradeCardCollection {
         }
 
         const canFlyString = searchParams.filters.canFly?.firebaseArray ?? null;
-        if (searchParams.filters.canFly !== null) {
+        if (searchParams.filters.canFly.firebaseArray !== FLY_TOGGLE_IMAGE_DEFAULT.firebaseArray) {
             filters.push(where('flyingOrRemote', '==', canFlyString));
         }
         // const user = searchParams?.user;
@@ -125,7 +122,7 @@ export class TradeCardCollection {
         // }
 
         const isTrinketString = searchParams.filters.useTrinket?.firebaseArray ?? null;
-        if (searchParams.filters.useTrinket !== null) {
+        if (searchParams.filters.useTrinket.firebaseArray !== TRINKET_TOGGLE_IMAGE_DEFAULT.firebaseArray) {
             filters.push(
                 or(
                     where('wantOptions.trinketUsage.selected', '==', isTrinketString),
@@ -136,7 +133,7 @@ export class TradeCardCollection {
         }
 
         const isMirrorString = searchParams.filters.isMirror?.firebaseArray ?? null;
-        if (searchParams.filters.isMirror !== null) {
+        if (searchParams.filters.isMirror.firebaseArray !== MIRROR_TOGGLE_IMAGE_DEFAULT.firebaseArray) {
             filters.push(where('wantOptions.mirrorTrades.selected', '==', isMirrorString));
         }
 

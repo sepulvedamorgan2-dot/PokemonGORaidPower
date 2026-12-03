@@ -1,7 +1,7 @@
 export const FLY_TOGGLE_IMAGE_ARRAY = [
     {
         src: './Images/CanFlyImage.png',
-        value: 'All Trade Methods',
+        value: 'All Flight Methods',
         firebaseArray: null,
     },
     {
@@ -22,7 +22,7 @@ export const FLY_TOGGLE_IMAGE_DEFAULT = FLY_TOGGLE_IMAGE_ARRAY[0]
 export const MIRROR_TOGGLE_IMAGE_ARRAY = [
     {
         src: './Images/isNotMirror.png',
-        value: 'Mirror/Not Mirror Trades',
+        value: 'Mirror & Not Mirror Trades',
         firebaseArray: null
     },
     {
