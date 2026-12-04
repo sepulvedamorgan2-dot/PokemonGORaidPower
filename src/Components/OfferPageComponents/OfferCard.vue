@@ -148,6 +148,7 @@ export default {
 
             <div v-if="offer.status === OfferCollection.COMPLETED_STATUS ||
 offer.status === OfferCollection.PENDING_BOTH_CONFIRMATIONS_STATUS ||
+offer.status === OfferCollection.ACCEPTED_STATUS ||
                         offer.status === OfferCollection.PENDING_CARD_CREATOR_CONFIRMATION_STATUS ||
                         offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS ">
               <h5>Contact Methods:</h5>

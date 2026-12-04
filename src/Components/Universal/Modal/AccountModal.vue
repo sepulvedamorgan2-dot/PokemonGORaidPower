@@ -7,6 +7,7 @@ import {createUserWithEmailAndPassword, signInWithEmailAndPassword} from "fireba
 import {auth} from "@/firebase/index.js";
 import {UserCollection} from "@/firebase/UserCollection.js";
 import cloneDeep from "lodash.clonedeep";
+import {OfferCollection} from "@/firebase/OfferCollection.js";
 
 export default {
   name: "AccountModal",
@@ -20,6 +21,8 @@ export default {
       password: '',
       confirmPassword: '',
       errorMessages: [],
+      warningMessages: [],
+      didUserHaveSocials: false,
       // discordHandle: '',
       // redditHandle: '',
       // friendshipCode: '',
@@ -36,6 +39,15 @@ export default {
       this.$refs.AccountModal.openModal();
     },
     openAccountDetails(){
+      console.log(this.user)
+      if (this.user?.socialMedia?.discord === '' && this.user?.socialMedia?.reddit === ''){
+        this.didUserHaveSocials = false;
+
+        console.log('user did not have socials')
+      } else{
+        console.log('user had socials')
+        this.didUserHaveSocials = true;
+      }
       this.$refs.accountPageTabs.tabNumber = 3;
       this.$refs.AccountModal.openModal();
     },
@@ -116,6 +128,14 @@ export default {
           base.socialMedia.reddit = normalizedReddit;
         }
       }
+      //catch users removing socials
+      if(this.didUserHaveSocials && !base.socialMedia.discord && !base.socialMedia.reddit) {
+        console.log('user had socials but removed them')
+        this.$refs.accountPageTabs.tabNumber = 4;
+        return false;
+      } else {
+        console.log('user did not have socials or added socials')
+      }
 
       if(this.errorMessages.length > 0) {
         return false;
@@ -127,9 +147,14 @@ export default {
         this.$refs.AccountModal.hideModal();
       })
     },
-    mounted() {
+    handleRemovingSocials() {
+      UserCollection.handleDeletionOfSocials(this.user).then(() => {
+        console.log('user socials removed:(')
 
+        this.$refs.AccountModal.hideModal();
+      })
     }
+
   },
 }
 </script>
@@ -163,7 +188,7 @@ export default {
                     <img src="@/Images/demologo.png" alt="logo" class="img-fluid"
                          style="width: 20vw; max-width: 100px;"/>
                   </div>
-                  <p class="text-center " @click="$refs.accountPageTabs.tabNumber = 3" style="font-size: 17px">Log in to
+                  <p class="text-center "  style="font-size: 17px">Log in to
                     {{ loginReason }}</p>
                 </div>
                 <div>
@@ -280,7 +305,7 @@ export default {
                           Needed so other players can message you to coordinate trades.
                         </div>
 
-                        <label class="form-label w-100">
+                        <label  class="form-label w-100">
                           Discord Handle
                           <input type="text" v-model="user.socialMedia.discord" class="form-control rounded-1"/>
                         </label>
@@ -300,6 +325,30 @@ export default {
                       <button class="btn-secondary rounded-1 btn w-100 mt-1" @click="$refs.AccountModal.hideModal()" type="submit">Continue Later</button>
                     </div>
                   </form>
+                </div>
+              </div>
+            </template>
+            <template v-slot:pageFour>
+              <div class="modal-body position-relative pt-4">
+                <button
+                    type="button"
+                    class="btn position-absolute top-0 end-0 m-2 p-2 text-dark fs-4 lh-1 border-0 bg-transparent"
+                    @click="$refs.AccountModal.hideModal()"
+                    aria-label="Close"
+                >
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+                <div class="pt-2 px-1">
+                  <div class="justify-content-center d-flex flex-column align-items-center">
+                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 50px;"></i>
+                  </div>
+                  <p class="text-center fw-semibold mb-1" style="font-size: 20px">Are you sure you want to remove your socials?</p>
+                  <p class="text-center text-danger">Your trade cards will be unlisted and your offers will be canceled</p>
+                </div>
+                <div class="">
+                  <button class="btn-danger text-white rounded-1 btn w-100 mt-1" @click="handleRemovingSocials" >Yes, Delete my socials and remove my trade cards</button>
+                  <button class="btn-secondary rounded-1 btn w-100 mt-1" @click="$refs.accountPageTabs.tabNumber = 3" type="submit">Cancel</button>
+
                 </div>
               </div>
             </template>

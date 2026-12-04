@@ -3,7 +3,7 @@ import {
     collection,
     deleteDoc,
     doc,
-    getDoc,
+    getDoc, getDocs,
     onSnapshot,
     query,
     serverTimestamp,
@@ -31,8 +31,15 @@ export class OfferCollection {
     static userOnlyOffersQuery(user) {
         return query(OfferCollection.getCollection(),
             where('playerIdArray', "array-contains", user.uid),
-
         );
+    }
+    static updateUserInfo(offer, user) {
+        const offerDocRef = OfferCollection.getDocument(offer);
+        if (offer.offerCreator.uid === user.uid) {
+            return setDoc(offerDocRef, {offerCreator: user.toFireStore()}, {merge: true});
+        } else if (offer.cardCreator.uid === user.uid) {
+            return setDoc(offerDocRef, {cardCreator: user.toFireStore()}, {merge: true});
+        }
     }
     static getDocument(offer) {
         return doc(OfferCollection.getCollection(), offer.id);
@@ -95,6 +102,13 @@ export class OfferCollection {
                 offerList.push(offerToAdd);
             });
         });
+    }
+    static async getUserOnlyOffersOnce(user) {
+        const snapshot = await getDocs(OfferCollection.userOnlyOffersQuery(user.toFireStore()));
+        return snapshot.docs.map(doc => ({
+            ...doc.data(),
+            id: doc.id,
+        }));
     }
     static submitOffer(offer) {
         const offerCollectionRef = OfferCollection.getCollection();

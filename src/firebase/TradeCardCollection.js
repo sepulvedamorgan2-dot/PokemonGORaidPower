@@ -35,7 +35,14 @@ export class TradeCardCollection {
     static getUsersTradeCardsQuery(user) {
         return query(TradeCardCollection.getCollection(), where('ownerUid', '==', user.uid));
     }
-
+    static updateUserInfo(tradeCard, user) {
+        const tradeCardDocRef = TradeCardCollection.getTradeCardDoc(tradeCard);
+        if (tradeCard.ownerUid === user.uid) {
+            return setDoc(tradeCardDocRef, {owner: user.toFireStore()}, {merge: true});
+        }else {
+            return Promise.resolve();
+        }
+    }
     static getRecentAppTradeCardsQuery() {
         return query(TradeCardCollection.getCollection(),
             where('status', '==', TradeCardCollection.CARD_STATUS_ACTIVE),
@@ -43,6 +50,7 @@ export class TradeCardCollection {
             orderBy('lastEdited', 'desc'),
         );
     }
+
 
     static async getRecentAppTradeCardsSnapshot(resultsArray) {
         return onSnapshot(TradeCardCollection.getRecentAppTradeCardsQuery(), (snapshot) => {
@@ -144,6 +152,13 @@ export class TradeCardCollection {
         );
     }
 
+    static async getUserTradeCardsOnce(user) {
+        const snapshot = await getDocs(TradeCardCollection.getUsersTradeCardsQuery(user));
+        return snapshot.docs.map(doc => ({
+            ...doc.data(),
+            id: doc.id,
+        }));
+    }
 
     static async syncTradeCards(tradecardList, user) {
         return new Promise((resolve,reject) => {onSnapshot(TradeCardCollection.getUsersTradeCardsQuery(user), (snapshot) => {
@@ -154,10 +169,7 @@ export class TradeCardCollection {
                 tradecardList.items.push(new TradeCard(tradeCardToAdd));
             });
             resolve();
-
         });})
-
-
     }
 
     static getTradeCardDoc(tradeCard) {
@@ -194,7 +206,6 @@ export class TradeCardCollection {
     }
 
     static updateTradeCard(tradeCard) {
-
         const tradeCardDocRef = TradeCardCollection.getTradeCardDoc(tradeCard);
         return setDoc(tradeCardDocRef, tradeCard.toFirestore());
     }
