@@ -22,8 +22,10 @@ export default {
 
   }
 " role="alert">
-    <slot><i class=" bi bi-info-circle me-2 col-auto"></i></slot>
-    <x class=" text-wrap col-auto text-size pe-2">{{ message }}</x>
+    <div class=" col-auto d-flex align-items-center justify-content-center text-center">
+    <i class=" bi bi-info-circle me-2"></i>
+    </div>
+    <span class=" text-wrap col text-size pe-2">{{ message }}</span>
     <i v-if="dismissible" @click="isVisible = false; $emit('handleClick')"
        class="force-hover bi ms-auto bi-x-circle col-auto"></i>
   </div>

@@ -63,7 +63,7 @@ export default {
     </span>
 
 
-      <div class="rounded-1 dropdown-menu  dropdown-menu-end">
+      <div style="height: fit-content !important;" class="rounded-1 pb-0 pb-sm-2 dropdown-menu dropdown-menu-end">
         <ul style="list-style-type: none" class="ps-0" v-if="authUser?.uid !== false">
           <li><a class="dropdown-item force-hover" @click="setProfileDetails()">Edit Profile</a></li>
           <router-link custom v-slot="{ href, navigate }" to="/offers">

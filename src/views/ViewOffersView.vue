@@ -14,6 +14,7 @@ import EmpyOfferListCard from "@/Components/SkeletonLoaders/EmptyListPlaceholder
 import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 import PageTabsSkeleton from "@/Components/SkeletonLoaders/PageTabsSkeleton.vue";
 import OfferSkeleton from "@/Components/SkeletonLoaders/OfferSkeleton.vue";
+import {SIGNED_IN_WITH_CONTACT_INFO, SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
 
 
 export default {
@@ -42,6 +43,12 @@ export default {
     authUser: {
       default: null,
     },
+    fireGlobalToast: {
+      default: null,
+    },
+    determineUserAccess: {
+      default: null,
+    }
   },
 
   data: function () {
@@ -56,26 +63,44 @@ export default {
     offers: {type: Array, required: true},
     pageTab: {type: Number, required: false, default: null}
   },
+
+
+
   methods: {
     openDeclineModal(offer) {
-      this.$refs.confirmDeclineModal.openModal(() => OfferCollection.setOfferDeclined(offer))
+      this.$refs.confirmDeclineModal.openModal(() => OfferCollection.setOfferDeclined(offer).then(() => {
+        this.fireGlobalToast('Offer Declined', 'bi-check-circle', 'bg-success');
+      }))
     },
     openCancelModal(offer) {
-      this.$refs.confirmCancelModal.openModal(() => OfferCollection.setOfferCanceled(offer))
+      this.$refs.confirmCancelModal.openModal(() => OfferCollection.setOfferCanceled(offer).then(() => {
+            this.fireGlobalToast('Offer Canceled', 'bi-check-circle', 'bg-success');
+          }))
     },
     openDeleteModal(offer) {
-      this.$refs.confirmDeleteModal.openModal(() => OfferCollection.deleteOffer(offer))
+      this.$refs.confirmDeleteModal.openModal(() => OfferCollection.deleteOffer(offer).then(() => {
+        this.fireGlobalToast('Offer Deleted from History', 'bi-check-circle', 'bg-success');
+      }))
+
     },
     openSuccessModal(offer) {
-      this.$refs.confirmSuccessModal.openModal(() => OfferCollection.setOfferCompleted(offer, this.authUser))
+      this.$refs.confirmSuccessModal.openModal(() => OfferCollection.setOfferCompleted(offer, this.authUser).then(() => {
+        this.fireGlobalToast('Offer Marked Completed! Please update your original Trade Card to relist it', 'bi-check-circle', 'bg-success');
+
+      }))
     },
     openAcceptModal(offer) {
       this.offer = offer
-      this.$refs.confirmAcceptModal.openModal(() => this.acceptOffer(offer))
+      this.$refs.confirmAcceptModal.openModal(() => this.acceptOffer(offer).then(() => {
+        this.fireGlobalToast('Offer Accepted! ', 'bi-check-circle', 'bg-success');
+      }))
     },
     //this is madness
     async acceptOffer(offer) {
-      OfferCollection.setOfferCompleted(offer, this.authUser).then(() => {
+      OfferCollection.setOfferAccepted(offer, this.authUser).then(() => {
+        if(this.authUser?.uid === this.offer.cardCreator.uid) {
+          this.fireGlobalToast('Offer Accepted!', 'bi-check-circle', 'bg-success');
+        }
         console.log('TODO: Notify user that offer is accepted, and that' +
             'their tradecard now needs to be updated to be posted in the public search');
 
@@ -91,7 +116,7 @@ export default {
     offers: {
       handler: function () {
         console.log(this.offers[0] !== null)
-        if(this.offers){
+        if(this.offers && this.authUser?.uid){
           for(const offer of this.offers){
             const msPerDay = 1000 * 60 * 60 * 24;
             console.log(offer.dateCreated.toMillis())
@@ -107,8 +132,13 @@ export default {
           }
 
         }
-      }, deep: true
-    }
+      }, deep: true,
+    },
+    authUser: {
+      handler: function () {
+        this.determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO)
+      }
+    }, deep: true,
   }
 
 
@@ -234,7 +264,7 @@ export default {
                 <button v-on:click="openCancelModal(offer)" class="btn btn-outline-danger">
                   Cancel Offer
                 </button>
-                <button v-if="!offer.status === OfferCollection.PENDING_OFFER_CREATOR_CONFIRMATION_STATUS" v-on:click="openSuccessModal(offer)" class="btn btn-success ms-1">
+                <button v-if="offer.status === OfferCollection.ACCEPTED_STATUS" v-on:click="openSuccessModal(offer)" class="btn btn-success ms-1">
                   Mark Completed
                 </button>
               </div>

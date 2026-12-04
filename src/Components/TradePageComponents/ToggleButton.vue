@@ -61,8 +61,10 @@ export default {
 
 
           v-show="toggleIndex === imageArray.indexOf(image)"
-          class="img-fluid rounded-4  border-width-togglee border-dark "
+          class="img-fluid rounded-4 force-hover  border-width-togglee border "
+          :class="image !== imageArray[0] && isEnabled ? 'bg-lighter border-primary-subtle' : ''"
           :src="image.src"
+          :style="isEnabled ? 'box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05)' : ''"
           alt="">
       <p class="pb-0 mb-0" style="font-size: 11px" v-show="toggleIndex === imageArray.indexOf(image)">{{
           image.value
@@ -74,8 +76,8 @@ export default {
 
 <style lang="css" scoped>
 .border-width-togglee {
-  border: solid black;
-  border-width: .125rem;
+
+  border-width: .1rem;
 }
 
 </style>

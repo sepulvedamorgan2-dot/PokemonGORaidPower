@@ -61,7 +61,9 @@ export default {
       handler: function () {
         this.determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO)
       }
-    }
+    },
+
+
   }
 
 }

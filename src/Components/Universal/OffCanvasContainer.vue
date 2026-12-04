@@ -13,7 +13,7 @@ export default {
 
     title: {String, required: false},
     titleArray: {Type: Array, required: false},
-
+    logo: {Boolean, required: false, default: false},
   },
 
   methods: {
@@ -49,16 +49,18 @@ export default {
 <template>
   <div ref="offCanvas" class="offcanvas offcanvas-end " :aria-labelledby="this.id" tabindex="-1"
        style="overflow-y: scroll; height: 100%">
-    <div class="offcanvas-header bg-primary text-center text-white">
+    <div class="offcanvas-header bg-primary text-center  text-white">
       <i v-if="pageNumber > 1" type="button" class="bi bi-arrow-left text-white fs-5 me-3"
          v-on:click="pageNumber--"></i>
       <span v-if="pageNumber > 1" v-for="title in getTitle()">
           <a v-on:click="titleClicked(title.number)" :class="
-          {'offcanvas-title text-capitalize me-2 text-decoration-none text-light force-hover': true,
+          {'offcanvas-title text-capitalize me-2 text-decoration-none  text-light force-hover': true,
           'text-decoration-underline pe-auto text-light ': title.number < pageNumber }">{{ title.title }} </a>
           <span class="text-decoration-none" v-if="title.number !== pageNumber"> > &nbsp;</span>
           </span>
-      <span v-else v-for="title in getTitle()" class="offcanvas-title text-capitalize me-2">{{ title.title }}</span>
+      <img v-if="logo" style="height: 30px" class="img-fluid me-2" src="@/Images/demologo.png" alt="">
+
+      <span v-if="pageNumber === 1" v-for="title in getTitle()" class="offcanvas-title fs-5  text-capitalize me-2">{{ title.title }}</span>
       <button type="button" class="btn-close" v-on:click="hideOffCanvas"
               aria-label="back"></button>
     </div>

@@ -29,9 +29,12 @@
         </button>
       </div>
     </div>
-    <slot v-if="tabNumber=== 1" name="pageOne">
+  <div v-show="tabNumber=== 1">
+    <slot  name="pageOne">
 
     </slot>
+  </div>
+
     <div v-if="tabNumber === 2">
       <slot name="pageTwo">
 

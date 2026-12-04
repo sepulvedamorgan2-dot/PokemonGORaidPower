@@ -151,7 +151,7 @@ export default {
                                               :list-to-highlight="wantedSearchList"
                                               :pokemon-list-to-search="pokemonListApi">
                   <template #actionButton>
-                    <div style=" aspect-ratio: 1 / 1;" class="container-fluid px-0  rounded-4 border force-hover">
+                    <div style=" aspect-ratio: 1 / 1;   border-style: dashed !important ;  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.01)" class="container-fluid px-0  rounded-4 border  force-hover">
                       <div v-if="wantedSearchList.length > 0" class="row g-0">
                         <div class="col-4 " v-for="pokemonInstance in wantedSearchList"
                              :key="pokemonInstance.pokemon.image">
@@ -163,7 +163,7 @@ export default {
                             class="col-4 d-flex align-items-center  justify-content-center"
                             style="aspect-ratio: 1 / 1;"
                         >
-                          <i class="bi bi-plus fs-2 border p-1  rounded-circle lh-1"></i>
+                          <i class="bi bi-plus fs-2  p-1  rounded-circle lh-1"></i>
                         </div>
                       </div>
                       <div v-else class="d-flex align-items-center h-100 justify-content-center p-2 text-center">
@@ -189,7 +189,7 @@ export default {
                                               :pokemon-list-to-search="pokemonList.items">
                   <template #actionButton>
 
-                    <div style=" aspect-ratio: 1 / 1;" class="container-fluid px-0  rounded-4 border force-hover">
+                    <div style=" aspect-ratio: 1 / 1; border-style: dashed !important; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.01) " class="container-fluid px-0  rounded-4 border force-hover">
                       <div v-if="haveSearchList.length > 0" class="row g-0">
                         <div class="col-4 " v-for="pokemonInstance in haveSearchList"
                              :key="pokemonInstance.pokemon.image">
@@ -201,7 +201,7 @@ export default {
                             class="col-4 d-flex align-items-center  justify-content-center"
                             style="aspect-ratio: 1 / 1;"
                         >
-                          <i class="bi bi-plus fs-2 border p-1  rounded-circle lh-1"></i>
+                          <i class="bi bi-plus fs-2  p-1  rounded-circle lh-1"></i>
                         </div>
                       </div>
                       <div v-else class="d-flex align-items-center h-100 justify-content-center p-2 text-center">
@@ -217,7 +217,7 @@ export default {
 
           </div>
           <h2 class="pt-2">Filters</h2>
-          <div class="row g-1 g-lg-1">
+          <div class="row g-2 g-lg-2">
             <div class="col-4">
               <label>
                 <!--                Flight Info-->
@@ -249,17 +249,23 @@ export default {
           </div>
           <div class="row g-1 pt-2">
             <div @click="clearSearch()" class="col-6">
-              <button class="btn w-100 btn-secondary">
+              <button class="btn w-100 btn-outline-secondary">
                 Clear Search
               </button>
             </div>
             <div class="col-6">
-              <button @click="findTrade()" class="btn w-100 btn-primary">
+              <button @click="findTrade()" class="btn w-100 btn-primary" style="box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1)">
                 Find Your Trade
               </button>
             </div>
+            <div class="text-center py-2 d-flex align-items-center justify-content-center" >
+              <p class="mb-0">
+                or
+              </p>
+
+            </div>
             <div class="col-12">
-              <button @click="$emit('searchNew')" class="btn w-100 btn-outline-primary">
+              <button @click="$emit('searchNew')" class="btn w-100 btn-secondary">
                 Browse All Newest Trades
               </button>
             </div>

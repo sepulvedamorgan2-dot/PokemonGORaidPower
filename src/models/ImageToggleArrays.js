@@ -1,32 +1,32 @@
 export const FLY_TOGGLE_IMAGE_ARRAY = [
     {
-        src: './Images/CanFlyImage.png',
+        src: './Images/UnfilteredNoFlyFilter.png',
         value: 'All Flight Methods',
         firebaseArray: null,
     },
     {
-        src: './Images/CanFlyImage.png',
+        src: './Images/CanFlyFilter.png',
         value: 'Can Fly',
         firebaseArray: 'Can Fly'
     }, {
-        src: './Images/CantFlyImageTwo.png',
+        src: './Images/CantFlyFilter.png',
         value: 'Cant Fly',
         firebaseArray: 'Cant Fly'
     },
     {
-        src: './Images/RemoteTradeImage.webp',
+        src: './Images/RemoteTradeImage.png',
         value: 'Remote Trade',
         firebaseArray: 'Remote Trade'
     }]
 export const FLY_TOGGLE_IMAGE_DEFAULT = FLY_TOGGLE_IMAGE_ARRAY[0]
 export const MIRROR_TOGGLE_IMAGE_ARRAY = [
     {
-        src: './Images/isNotMirror.png',
-        value: 'Mirror & Not Mirror Trades',
+        src: './Images/NotMirrorFiltered.png',
+        value: 'All Trades',
         firebaseArray: null
     },
     {
-        src: './Images/isMirror.png',
+        src: './Images/MirrorFiltered.png',
         value: 'Mirror Trades',
         firebaseArray: 'Mirror Trades'
     }

@@ -89,40 +89,50 @@ export default {
 
   <!-- ee-->
 
-  <div class="container" >
+  <div class="container">
     <offer-sent-modal ref="OfferSentModal" :offer="submittedOffer"></offer-sent-modal>
     <div>
       <page-tabs ref="pageTab">
         <template #pageOne>
+
           <find-trade-form @search-new="searchNew()" @search="handleSearch($event)" :pokemon-list-api="pokemonListApi"
                            :pokemon-list="pokemonList"></find-trade-form>
+
         </template>
         <template #pageTwo>
 
           <button class="btn btn-primary mb-2  mt-3 rounded-4" v-on:click="$refs.pageTab.tabNumber = 1">Search Again
           </button>
-          <div >
+          <div>
             <div class="col-12">
               <label class="form-label">Search Results</label>
             </div>
 
           </div>
           <div class="row g-1">
-            <div v-show="tradeCard.ownerUid !== this.authUser?.uid" v-for="tradeCard in results" class="col-12 force-hover  col-sm-6 col-lg-4">
-            <simple-trade-card  :haveFlightInfo="true"
-                               v-on:click="openTradeCard(tradeCard)"
-                                :key="tradeCard.id" :trade-card="tradeCard">
-            </simple-trade-card>
-          </div>
+            <div v-show="tradeCard.ownerUid !== this.authUser?.uid" v-for="tradeCard in results"
+                 class="col-12 force-hover  col-sm-6 col-lg-4">
+              <simple-trade-card :haveFlightInfo="true"
+                                 v-on:click="openTradeCard(tradeCard)"
+                                 :key="tradeCard.id" :trade-card="tradeCard">
+              </simple-trade-card>
+            </div>
           </div>
         </template>
         <template #pageThree>
-          <button class="btn btn-primary mb-0  mt-3 rounded-4" v-on:click="$refs.pageTab.tabNumber = 2">Back
-          </button>
+          <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-lg-8 pt-2">
+              <button class="btn btn-primary mb-0  mt-3 rounded-4" v-on:click="$refs.pageTab.tabNumber = 2">Back
+              </button>
+            </div>
+          </div>
+
           <div class="row justify-content-center">
 
-            <offer-trade-card @offer-submitted="handleOffer($event)" :user-pokemon-list="pokemonList" class="col-12 col-6-sm pt-2" :isNew="false" :pokemon-list-api="pokemonListApi" :pokemon-list="pokemonList"
-                        :existing-trade-card="tradeCardToView">
+            <offer-trade-card @offer-submitted="handleOffer($event)" :user-pokemon-list="pokemonList"
+                              class="col-12 col-sm-10 col-lg-8 pt-2" :isNew="false" :pokemon-list-api="pokemonListApi"
+                              :pokemon-list="pokemonList"
+                              :existing-trade-card="tradeCardToView">
 
             </offer-trade-card>
           </div>

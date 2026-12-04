@@ -22,11 +22,16 @@ import {serverTimestamp} from "firebase/firestore";
 import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 import ConfirmActionModal from "@/Components/Universal/Modal/ConfirmActionModal.vue";
+import {UserCollection} from "@/firebase/UserCollection.js";
+import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
 
 
 export default {
   name: 'TradeCard',
   computed: {
+    UserCollection() {
+      return UserCollection
+    },
     TradeCardCollection() {
       return TradeCardCollection
     },
@@ -80,6 +85,9 @@ export default {
     },
     fireGlobalToast: {
       default: null
+    },
+    determineUserAccess: {
+      default: null
     }
   },
   watch: {
@@ -99,6 +107,9 @@ export default {
   ,
 
   methods: {
+    SIGNED_IN_WITH_CONTACT_INFO() {
+      return SIGNED_IN_WITH_CONTACT_INFO
+    },
     FLY_TOGGLE_IMAGE_ARRAY() {
       return FLY_TOGGLE_IMAGE_ARRAY
     },
@@ -205,6 +216,11 @@ export default {
     },
     async listTradeCard(status) {
       TradeCardCollection.setTradeCardStatus(this.tradeCard, status).then(() => {
+        if (status === TradeCardCollection.CARD_STATUS_ACTIVE) {
+          this.fireGlobalToast('Trade card listed', 'bi-info-circle', 'bg-toast')
+        } else if (status === TradeCardCollection.CARD_STATUS_UNLISTED) {
+          this.fireGlobalToast('Trade card unlisted', 'bi-info-circle', 'bg-toast')
+        }
         this.tradeCard.status = status;
       })
     },
@@ -243,9 +259,16 @@ export default {
 
 <template>
   <div v-if="tradeCard">
-    <div v-if="mode === 1">
-      <alert-with-close :dismissible=false @handle-click="" message="Double Click to remove a pokemon"
+    <div>
+      <alert-with-close v-if="mode === 1" :dismissible=false @handle-click=""
+                        message="Double Click to remove a pokemon"
                         color-class="typedragon">
+
+      </alert-with-close>
+      <alert-with-close v-if="mode === 0 && tradeCard?.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION"
+                        :dismissible=false @handle-click=""
+                        message="Trade Completed with this Card, confirm card items are up to date and relist"
+                        color-class="typefire">
 
       </alert-with-close>
     </div>
@@ -423,30 +446,30 @@ export default {
           <div>
             <div class="container-fluid px-0 pt-1" v-if="mode === 1">
               <div class="row flex-row-reverse g-1">
-                <div  v-if="isNew" class="col-12 col-md-6">
+                <div v-if="isNew" class="col-12 col-md-6">
                   <button type="button" class="btn btn-primary w-100 list-button"
-                          @click="manageAdd(tradeCard, TradeCardCollection.CARD_STATUS_ACTIVE)">
+                          @click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? manageAdd(tradeCard, TradeCardCollection.CARD_STATUS_ACTIVE) : null">
                     Save
                     and List Trade Card
                   </button>
                 </div>
-                <div  v-if="isNew" class="col-12 col-md-6">
+                <div v-if="isNew" class="col-12 col-md-6">
                   <button type="button" class="btn btn-outline-primary  w-100 delete-rounded"
                           @click="manageAdd(tradeCard, TradeCardCollection.CARD_STATUS_UNLISTED)">
-                   Save as Unlisted Trade Card
+                    Save as Unlisted Trade Card
                   </button>
                 </div>
                 <div v-if="!isNew && mode === 1" class="col-12 col-md-6">
-                  <button  type="button"
+                  <button type="button"
                           class="btn btn-primary w-100 list-button"
-                          @click="saveTradeCard(TradeCardCollection.CARD_STATUS_ACTIVE)">Save
+                          @click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? saveTradeCard(TradeCardCollection.CARD_STATUS_ACTIVE) : null">Save
                     Changes and List Trade Card
                   </button>
                 </div>
                 <div v-if="!isNew && mode === 1" class="col-12 col-md-6">
-                  <button  type="button"
-                           class="btn btn-outline-primary w-100 delete-rounded"
-                           @click="saveTradeCard()">Save
+                  <button type="button"
+                          class="btn btn-outline-primary w-100 delete-rounded"
+                          @click="saveTradeCard()">Save
                     Changes
                   </button>
                 </div>
@@ -454,17 +477,26 @@ export default {
             </div>
             <div class="container-fluid px-0 pt-1" v-if="mode === 0">
               <div class="row flex-row-reverse g-1">
-                <div class="col-12 col-md-6" v-if="tradeCard.status !== TradeCardCollection.CARD_STATUS_ACTIVE">
+                <div class="col-12 col-md-6"
+                     v-if="tradeCard.status === TradeCardCollection.CARD_STATUS_UNLISTED ">
                   <button
-                      v-on:click="listTradeCard(TradeCardCollection.CARD_STATUS_ACTIVE); this.fireGlobalToast('Trade card listed', 'bi-info-circle', 'bg-toast')"
+                      v-on:click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? listTradeCard(TradeCardCollection.CARD_STATUS_ACTIVE) : null"
                       type="button"
                       class="btn btn-primary  w-100 list-button">
                     List Trade Card
                   </button>
                 </div>
+                <div class="col-12 col-md-6" v-if="tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION">
+                  <button
+                      v-on:click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? listTradeCard(TradeCardCollection.CARD_STATUS_ACTIVE) : null"
+                      type="button"
+                      class="btn btn-primary  w-100 list-button">
+                    Confirm and Re-List
+                  </button>
+                </div>
                 <!--              TODO-->
                 <div class="col-6 col-md-4" v-if="tradeCard.status=== TradeCardCollection.CARD_STATUS_ACTIVE">
-                  <button v-on:click="$refs.confirmActionModal.openModal(() => this.confirmPushToTop())" type="button"
+                  <button v-on:click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? $refs.confirmActionModal.openModal(() => this.confirmPushToTop()) : null" type="button"
                           class="btn btn-primary w-100 push-button">
                     Push to top
                   </button>

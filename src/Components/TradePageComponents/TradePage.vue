@@ -33,7 +33,8 @@ export default {
   data: function () {
     return {
       tradeCardToEdit: null,
-      loading: true
+      loading: true,
+      fireOnlyOnce: true
     }
   },
   props: {
@@ -86,6 +87,19 @@ export default {
 
     }
   },
+  watch: {
+    tradeCardList: {
+      handler: function () {
+        if (this.authUser?.uid &&
+            this.tradeCardList.items.some(tradeCard => tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION
+            && this.fireOnlyOnce
+            )) {
+          this.fireOnlyOnce = false;
+          this.fireGlobalToast('You have trade cards that need review', 'bi-exclamation-circle', 'bg-typefire')
+        }
+      }, deep: true
+    }
+  }
 
 
 
