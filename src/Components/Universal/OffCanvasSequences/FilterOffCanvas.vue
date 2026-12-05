@@ -43,8 +43,6 @@ export default {
             (this.filterObject.filterShadow === '' || Boolean(pokemonInstance.isShadow) === (this.filterObject.filterShadow === true || this.filterObject.filterShadow === 'true')) &&
             (this.filterObject.filterMega === '' || Boolean(pokemonInstance.canMegaEvolve) === (this.filterObject.filterMega === true || this.filterObject.filterMega === 'true')) &&
             (this.filterObject.filterCP <= pokemonInstance.cp)
-
-
         ) {
 
           this.matches.push(pokemonInstance);

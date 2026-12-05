@@ -28,21 +28,17 @@ export default {
       this.$refs.AddPokemonOffCanvas.pageNumber = 2
     },
     async handleUninstantiatedClick(pokemonInstance) {
-
        return await this.initPokemon(pokemonInstance)
           .then
           ((pokemonInstance) => {
-
                   return pokemonInstance
               }
           )
-
     },
     async initPokemon(pokemonInstance) {
-      if (this.pokemon?.pokemon) {
+      if (pokemonInstance?.id) {
         return this.pokemon;
       } else {
-
         return GameDataApi.fetchSinglePokemon(pokemonInstance);
       }}
   },

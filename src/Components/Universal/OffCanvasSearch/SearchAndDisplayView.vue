@@ -34,19 +34,16 @@ export default {
         if (this.listToSearch[0] === false) {
             return [];
         }
-
         let resultObjects = [];
         for (let pokemonQueried of this.listToSearch) {
           if (resultObjects.length > 50) {
             return resultObjects;
           }
-
           if (pokemonQueried.pokemon.name.includes(this.query.toLowerCase()) || this.query === "") {
             resultObjects.push(pokemonQueried);
           }
         }
         return resultObjects;
-      
     },
 
   },

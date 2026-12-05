@@ -1,10 +1,14 @@
 <script>
 import OffCanvasContainer from "@/Components/Universal/OffCanvasContainer.vue";
 import {SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
+import OfferFactory from "@/models/factories/OfferFactory.js";
 
 export default {
   name: "NavbarOffCanvas",
   computed: {
+    OfferFactory() {
+      return OfferFactory
+    },
     SIGNED_IN_WITHOUT_CONTACT_INFO() {
       return SIGNED_IN_WITHOUT_CONTACT_INFO
     }
@@ -87,7 +91,7 @@ export default {
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-arrow-left-right text-secondary"></i>
-                  <router-link class="text-decoration-none" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO) ? closeOffCanvas()  : null" :to="authUser?.uid ? '/offers' : {}">View Your Offers</router-link>
+                  <router-link class="text-decoration-none" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO) ? closeOffCanvas()  : null" :to="authUser?.uid ? '/offers' : {}">View Your Offers <span class="badge bg-primary "></span></router-link>
 
                 </a>
               </li>
