@@ -9,20 +9,16 @@ export default {
   name: "TagsOffCanvas",
   components: {
     PokemonImageName,
-
-
   },
   data: function () {
     return {
       tagOptions: cloneDeep([...tagOptions]),
     }
   },
-
   props: {
     pokemonInstance: {type: PokemonInstance, required: true},
     haveQuantity: {type: Boolean, default: true},
   },
-
   methods: {
     getClass(type, otherClasses) {
       return ` type${type} ${otherClasses}`;

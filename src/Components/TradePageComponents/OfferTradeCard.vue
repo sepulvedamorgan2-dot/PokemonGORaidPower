@@ -9,11 +9,9 @@ import {FLY_TOGGLE_IMAGE_ARRAY} from "@/models/ImageToggleArrays.js";
 import OfferTradeOffCanvas from "@/Components/Universal/OffCanvasSequences/OfferTradeOffCanvas.vue";
 import cloneDeep from "lodash.clonedeep";
 import AddPokemonTradeOffCanvas from "@/Components/Universal/OffCanvasSearch/AddPokemonTradeOffCanvas.vue";
-import HaveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
 import searchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
 import DualSearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/DualSearchAndDisplay.vue";
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
-import haveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
 import DualSearchAndDisplay from "@/Components/Universal/OffCanvasSearch/DualSearchAndDisplay.vue";
 import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
 import {Offer} from "@/models/Offer.js";
@@ -31,9 +29,7 @@ export default {
     DualSearchAndDisplay() {
       return DualSearchAndDisplay
     },
-    haveListCard() {
-      return haveListCard
-    },
+
     SearchAndDisplayView() {
       return SearchAndDisplayView
     },
@@ -43,9 +39,6 @@ export default {
     searchAndDisplayView() {
       return searchAndDisplayView
     },
-    HaveListCard() {
-      return HaveListCard
-    }
   },
   components: {
     AddPokemonTradeOffCanvas,

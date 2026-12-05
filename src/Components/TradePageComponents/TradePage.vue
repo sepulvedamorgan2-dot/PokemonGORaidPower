@@ -18,8 +18,6 @@ export default {
       return TradeCardCollection
     }
   },
-
-
   components: {
     SimpleTradeCardSkeleton,
     SimpleTradeCard,
@@ -27,7 +25,6 @@ export default {
     PageTabs,
     TradeCard,
     CardContainer,
-
     ImageWithDetails
 
   },
@@ -42,8 +39,6 @@ export default {
     pokemonList: {type: Array, required: true},
     pokemonListApi: {type: Array, required: true},
     tradeCardList: {type: Array, required: true},
-
-
   },
   inject: {
     authUser: {
@@ -74,21 +69,10 @@ export default {
       await TradeCardListsCollection.getTradeCardLists(this.tradeCardToEdit);
       this.$refs.pageTab.tabNumber = 3;
     },
-    async handleDelete(tradeCard) {
+    async handleDelete() {
       this.$refs.pageTab.tabNumber = 1;
       await TradeCardCollection.deleteTradeCard(this.tradeCardToEdit);
       this.fireGlobalToast('Trade card deleted successfully!', 'bi-check-circle', 'bg-toast')
-    },
-    getStatusBadgeClass(tradeCard) {
-      if (tradeCard.status === TradeCardCollection.CARD_STATUS_ACTIVE) {
-        return 'bg-success';
-      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION) {
-        return 'bg-typefire';
-      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_UNLISTED) {
-        return 'bg-secondary';
-      }
-      return 'bg-secondary';
-
     },
     async listAllCards() {
       if (!this.determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO)) {
@@ -193,7 +177,7 @@ export default {
                  TradeCardCollection.CARD_STATUS_REQUIRES_ACTION,
                   TradeCardCollection.CARD_STATUS_UNLISTED].includes(tradeCard.status)">
                   <span>Status: <span class="badge"
-                                      :class="getStatusBadgeClass(tradeCard)">{{ tradeCard.status }}</span></span>
+                                      :class="tradeCard.getStatusBadgeClass()">{{tradeCard.status }}</span></span>
                 </div>
               </template>
             </simple-trade-card>

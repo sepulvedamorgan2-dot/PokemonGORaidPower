@@ -30,13 +30,9 @@ export default {
       this.filterObject = newFilter
       this.pokemonSearch()
     },  pokemonSearch() {
-
-
       this.matches = [];
-
       for (let pokemonInstance of this.listToFilter) {
         // filter name
-
         if (
             pokemonInstance.pokemon.name.toLowerCase().includes(this.searchQuery.toLowerCase()) &&
             (this.filterObject.filterType === '' || pokemonInstance.pokemon.type === this.filterObject.filterType) &&

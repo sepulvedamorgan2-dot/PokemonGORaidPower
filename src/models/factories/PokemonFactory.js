@@ -5,24 +5,7 @@ import { PokemonList } from "@/models/PokemonList.js";
 import { TradeCard } from "@/models/TradeCard.js";
 import { TradeCardList } from "@/models/TradeCardList.js";
 import {RaidTeam} from "@/models/RaidTeam.js";
-// AI USAGE NOTICE:
-// I pasted one of my factories into gemeni and asked what could be done better and it suggested
-// allowing the pokemon object to do the hydration itself with its own constructor(because the constructor
-// is already doing that) commented below was the correct but slightly convoluted way i was doing before:
-// static hydratePokemon(pokemon) {
-//
-// const moistToAdd = (Object.assign(new Pokemon, pokemon));
-//
-// moistToAdd.pokemonDetails = Object.assign(new PokemonDetails, pokemon.pokemonDetails);
-//
-// moistToAdd.tradeDetails = Object.assign(new TradeDetails, pokemon.tradeDetails);
-//
-// return moistToAdd;
-//
-// }
-// Fairly janky manually declaring the pokemonDetails/tradeDetails lol
-// also arr = [] or pokemon = {} makes it so whatever is passed a list or object so the order of the parameters arent a factor, i can jsut call them directly
-// and i can just throw in an empty array or object and itll still work instead of exploding
+
 /**
  * A factory for creating and hydrating Lists and Objects
  */

@@ -3,13 +3,12 @@ import {VueDraggable} from 'vue-draggable-plus'
 import AddPokemonOffCanvas from "@/Components/Universal/OffCanvasSearch/AddPokemonOffCanvas.vue";
 import CardContainer from "@/Components/Universal/CardContainer.vue";
 import PokemonTagsOffCanvas from "@/Components/Universal/OffCanvasSequences/PokemonTagsOffCanvas.vue";
-import CollapseArea from "@/Components/TradePageComponents/CollapseArea.vue";
 import ImageWithDetails from "@/Components/Universal/ImageWithDetails.vue";
 import AlertWithClose from "@/Components/Universal/AlertWithClose.vue";
 import SelectList from "@/Components/TradePageComponents/SelectList.vue";
 import {defaultHaveOptions, defaultWantOptions, TradeCard} from "@/models/TradeCard.js";
 import AddPokemonTradeOffCanvas from "@/Components/Universal/OffCanvasSearch/AddPokemonTradeOffCanvas.vue";
-import haveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
+
 import DualSearchAndDisplay from "@/Components/Universal/OffCanvasSearch/DualSearchAndDisplay.vue";
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
 import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
@@ -22,6 +21,7 @@ import ConfirmActionModal from "@/Components/Universal/Modal/ConfirmActionModal.
 import {UserCollection} from "@/firebase/UserCollection.js";
 import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
 import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
+import BootstrapCollapse from "@/Components/Universal/BootstrapCollapse.vue";
 
 
 export default {
@@ -42,14 +42,12 @@ export default {
     DualSearchAndDisplay() {
       return DualSearchAndDisplay
     },
-    haveListCard() {
-      return haveListCard
-    },
     wantListCard() {
       return ImageOnlyCard
     }
   },
   components: {
+    BootstrapCollapse,
     ConfirmActionModal,
     ConfirmDeleteModal,
     FlyToggle: ToggleButton,
@@ -59,7 +57,6 @@ export default {
     AddPokemonOffCanvas,
     CardContainer,
     PokemonTagsOffCanvas,
-    CollapseArea,
     ImageWithDetails,
     AlertWithClose,
     SelectList,
@@ -257,14 +254,18 @@ export default {
               {{ option.selected }}
             </h4>
           </div>
-          <div class="row ps-0 pt-0 pb-0" v-if="mode === 1">
-            <collapse-area teleport-id="want">
+
+          <div v-if="mode === 1">
+            <button class="btn btn-outline-primary rounded-pill  ms-1 mt-1" @click="$refs.wantDetailsCollapse.toggleCollapse()">
+              {{ $refs.wantDetailsCollapse.isOpen ? 'Hide Trade Details' : 'Show Trade Details' }} <i  :class="$refs.wantDetailsCollapse.isOpen ? 'bi bi-eye-slash ' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+          <bootstrap-collapse ref="wantDetailsCollapse">
+            <div class="pb-0" >
               <select-list :options="defaultWantOptions()" :selected-options=" tradeCard.wantOptions">
               </select-list>
-            </collapse-area>
-          </div>
-          <div class="pb-0" id="want">
-          </div>
+            </div>
+          </bootstrap-collapse>
           <p v-if="validation" class="text-danger ms-1 pt-0">Must have one pokémon wanted</p>
           <vue-draggable :disabled="mode !== 1" :delay="100" :delay-on-touch-only="true"
                          :force-fallback="true" draggable=".draggable" v-model="tradeCard.wantList.items"
@@ -322,14 +323,18 @@ export default {
               {{ option.selected }}
             </h4>
           </div>
-          <div class="row ps-0 pt-0 pb-0" v-if="mode === 1">
-            <collapse-area teleport-id="have">
+          <div v-if="mode === 1">
+            <button class="btn btn-outline-primary rounded-pill  ms-1 mt-1" @click="$refs.haveDetailsCollapse.toggleCollapse()">
+              {{ $refs.haveDetailsCollapse.isOpen ? 'Hide Trade Details' : 'Show Trade Details' }} <i  :class="$refs.haveDetailsCollapse.isOpen ? 'bi bi-eye-slash ' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+          <bootstrap-collapse ref="haveDetailsCollapse">
+            <div class="pb-0" >
               <select-list :options="defaultHaveOptions()" :selected-options="tradeCard.haveOptions">
               </select-list>
-            </collapse-area>
-          </div>
-          <div class="pb-0" id="have">
-          </div>
+            </div>
+          </bootstrap-collapse>
+
           <p v-if="validation" class="text-danger ms-1 pt-0">Must have one offered pokémon </p>
           <vue-draggable :disabled="mode !== 1" :delay="100" :delay-on-touch-only="true"
                          :force-fallback="true" draggable=".draggable" v-model="tradeCard.haveList.items"

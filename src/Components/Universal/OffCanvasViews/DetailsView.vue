@@ -3,7 +3,6 @@
 import PokemonImageName from "@/Components/Universal/PokemonImageName.vue";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
 import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
-
 export default {
   name: "DetailsOffCanvas",
   components: {

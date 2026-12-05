@@ -1,6 +1,5 @@
 <script>
 
-import ToggleCard from "@/Components/TradePageComponents/ToggleCard.vue";
 import TradeCard from "@/Components/TradePageComponents/TradeCard.vue";
 import TradePage from "@/Components/TradePageComponents/TradePage.vue";
 import PageTabs from "@/Components/TradePageComponents/PageTabs.vue";
@@ -34,9 +33,7 @@ export default {
     OfferCard,
     PokemonTradeImage,
     PageTabs,
-
     TradeCard,
-    ToggleCard,
     TradePage
   },
   inject: {

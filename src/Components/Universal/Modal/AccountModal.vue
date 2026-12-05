@@ -23,10 +23,6 @@ export default {
       errorMessages: [],
       warningMessages: [],
       didUserHaveSocials: false,
-      // discordHandle: '',
-      // redditHandle: '',
-      // friendshipCode: '',
-      // displayName: '',
     }
   },
   inject: {

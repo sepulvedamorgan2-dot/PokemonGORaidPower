@@ -1,12 +1,8 @@
 <script>
 import AddPokemonTradeOffCanvas from "@/Components/Universal/OffCanvasSearch/AddPokemonTradeOffCanvas.vue";
-import ToggleButton from "@/Components/TradePageComponents/ToggleButton.vue";
-import haveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
 import DualSearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/DualSearchAndDisplay.vue";
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
-import HorizontalCardContainerTrade from "@/Components/Universal/OffCanvasSearch/HorizontalCardContainerTrade.vue";
 import TradeCard from "@/Components/TradePageComponents/TradeCard.vue";
-import ToggleCard from "@/Components/TradePageComponents/ToggleCard.vue";
 import TradePage from "@/Components/TradePageComponents/TradePage.vue";
 import {
   FLY_TOGGLE_IMAGE_ARRAY,
@@ -16,37 +12,31 @@ import {
 } from "@/models/ImageToggleArrays.js";
 import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
 import ImageWithDetails from "@/Components/Universal/ImageWithDetails.vue";
+import GameDataApi from "@/models/factories/GameDataApi.js";
+import ToggleButton from "@/Components/TradePageComponents/ToggleButton.vue";
 
 export default {
   name: "FindTradeForm",
   computed: {
-    imageOnlyCard() {
-      return ImageOnlyCard
-    },
-    haveListCard() {
-      return haveListCard
-    },
     DualSearchAndDisplayView() {
       return DualSearchAndDisplayView
     },
+    ImageOnlyCard() {
+      return ImageOnlyCard
+    },
     SearchAndDisplayView() {
       return SearchAndDisplayView
-    },
-    HorizontalCardContainerTrade() {
-      return HorizontalCardContainerTrade
-    },
-    wantListCard() {
-      return ImageOnlyCard
     }
   },
   components: {
     ImageWithDetails,
     ToggleButton,
     AddPokemonTradeOffCanvas,
-
     TradeCard,
-    ToggleCard,
-    TradePage
+    TradePage,
+    ImageOnlyCard,
+    DualSearchAndDisplayView,
+    SearchAndDisplayView,
   },
 
   data: function () {
@@ -106,19 +96,19 @@ export default {
       }
 
     },
-    manageListClick(pokemonInstanceBoolean, list) {
-
-      if (!pokemonInstanceBoolean[1]) {
-        if (list.length > 8) {
-          alert('You may only search for 9 Pokemon at a time')
-          return;
-        }
-        list.push(pokemonInstanceBoolean[0])
+    async manageListClick(pokemon, list) {
+      // if the pokemon is not a full object, fetch it from the api
+      if (!pokemon.id){
+        pokemon = await GameDataApi.fetchSinglePokemon(pokemon)
+      }
+      if (list.some(p => p.pokemon.image === pokemon.pokemon.image)) {
+        list.splice(list.findIndex(p => p.pokemon.image === pokemon.pokemon.image), 1)
       } else {
-        const index = list.findIndex(pokemon => pokemon.pokemon.image === pokemonInstanceBoolean[0].pokemon.image);
-        if (index !== -1) {
-          list.splice(index, 1);
+        if( list.length === 9){
+          alert('You can only add 9 Pokemon to a list at a time. Please remove one before adding another.')
+          return false;
         }
+        list.push(pokemon)
       }
     },
     findTrade() {
@@ -145,8 +135,8 @@ export default {
             <div class="col-6 ">
               <label class="w-100">
                 Pokemon To Receive
-                <add-pokemon-trade-off-canvas :card-container-style="SearchAndDisplayView" :card-style="wantListCard"
-                                              @add-pokemon="manageListClick($event, wantedSearchList)"
+                <add-pokemon-trade-off-canvas :card-container-style="SearchAndDisplayView" :card-style="ImageOnlyCard"
+                                              @clicked-pokemon="manageListClick($event, wantedSearchList)"
                                               :list-to-highlight="wantedSearchList"
                                               :pokemon-list-to-search="pokemonListApi">
                   <template #actionButton>
@@ -181,8 +171,8 @@ export default {
               <label class="w-100">
                 Pokemon To Give
                 <add-pokemon-trade-off-canvas :card-container-style="DualSearchAndDisplayView"
-                                              :card-style="imageOnlyCard"
-                                              @add-pokemon="manageListClick($event, haveSearchList)"
+                                              :card-style="ImageOnlyCard"
+                                              @clicked-pokemon="manageListClick($event, haveSearchList)"
                                               :list-to-highlight="haveSearchList"
                                               :secondary-pokemon-list-to-search="pokemonListApi"
                                               :pokemon-list-to-search="pokemonList.items">

@@ -1,11 +1,10 @@
 <script>
 
-import ToggleCard from "@/Components/TradePageComponents/ToggleCard.vue";
+
 import TradeCard from "@/Components/TradePageComponents/TradeCard.vue";
 import TradePage from "@/Components/TradePageComponents/TradePage.vue";
 import {auth} from "@/firebase/index.js";
 import {SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
-import ToggleButton from "@/Components/TradePageComponents/ToggleButton.vue";
 import SimpleTradeCardSkeleton from "@/Components/SkeletonLoaders/SimpleTradeCardSkeleton.vue";
 
 
@@ -18,10 +17,8 @@ export default {
   },
   components: {
     SimpleTradeCardSkeleton,
-    ToggleButton,
 
     TradeCard,
-    ToggleCard,
     TradePage
   },
 

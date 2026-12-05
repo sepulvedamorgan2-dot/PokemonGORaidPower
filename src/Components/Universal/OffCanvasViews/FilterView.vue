@@ -14,17 +14,13 @@ export default {
       }
     }
   },
-
   mounted() {
     this.emitObject()
   },
-
   methods: {
     emitObject () {
       this.$emit('filterObject', this.filter)
     }
-
-
   },
   watch: {
     filter: {

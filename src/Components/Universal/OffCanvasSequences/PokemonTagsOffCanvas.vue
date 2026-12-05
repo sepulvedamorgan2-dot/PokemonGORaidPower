@@ -18,8 +18,6 @@ export default {
         this.pokemonInstance?.pokemon?.name,
         'edit'
       ],
-
-
     }
   },
 
@@ -32,10 +30,6 @@ export default {
 <template>
   <img v-on:click="$refs.PokemonTagsOffCanvas.openOffCanvas(); $refs.PokemonTagsOffCanvas.pageNumber = 1" src="@/Images/pencil.svg" alt="Edit Pokemon"
        style="margin: .5rem .7rem; width: 14px"  class="corner-tr-img">
-
-
-
-
   <teleport to="#app">
     <OffCanvasContainer   :title-array="title" ref="PokemonTagsOffCanvas">
       <template #pageOne>

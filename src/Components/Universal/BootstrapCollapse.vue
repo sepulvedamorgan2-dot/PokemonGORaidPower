@@ -8,11 +8,17 @@ export default {
     return {
       bsCollapse: null,
       id: "collapse-" + counter++,
+      isOpen: false
     }
   },
   methods: {
     toggleCollapse() {
-      this.bsCollapse.toggle();
+      this.isOpen = !this.isOpen;
+      if (this.isOpen) {
+        this.bsCollapse.show();
+      } else {
+        this.bsCollapse.hide();
+      }
     },
     showCollapse() {
       this.bsCollapse.show();

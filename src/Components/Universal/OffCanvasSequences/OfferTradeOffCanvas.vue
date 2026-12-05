@@ -12,16 +12,12 @@ export default {
   components: {
     PokemonTradeImage,
     OffCanvasContainer,
-
   },
-
   data: function () {
     return {
       alterDetails: false
     }
   },
-
-
   props: {
     offer: {type: Offer, required: true, default: null},
     tradeCard: {type: TradeCard, required: true},

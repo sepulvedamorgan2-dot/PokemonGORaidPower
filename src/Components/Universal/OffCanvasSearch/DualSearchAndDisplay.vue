@@ -1,10 +1,5 @@
 <script>
-
-import OffCanvasContainer from "@/Components/Universal/OffCanvasContainer.vue";
-import SearchBar from "@/Components/Universal/SearchBar.vue";
-import HorizontalCardContainer from "@/Components/Universal/OffCanvasSearch/HorizontalCardContainer.vue";
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
-import HaveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
 import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
 
 export default {
@@ -19,9 +14,6 @@ export default {
   computed: {
     WantListCard() {
       return ImageOnlyCard
-    },
-    HaveListCard() {
-      return HaveListCard
     },
     getResultsSecondary() {
 

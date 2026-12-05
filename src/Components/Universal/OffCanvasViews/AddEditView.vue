@@ -24,7 +24,6 @@ export default {
     pokemonInstance: {type: PokemonInstance, required: true},
     isNew: {type: Boolean, default: false},
   },
-
   methods: {
      updateCpNumber(number){
       this.pokemonInstance.cp = Math.round(number.target.value * this.pokemonInstance.pokemon.maxCp / 100);

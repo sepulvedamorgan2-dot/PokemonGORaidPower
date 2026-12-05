@@ -17,12 +17,9 @@ export default {
   methods: {
     TestToExludeTag,
     handleClick(event) {
-
       if (this.editMode) {
         console.log(event.target)
-
         if (event.target.classList.contains("corner-tr-img")) {
-
         } else {
           this.$emit('clicked')
         }

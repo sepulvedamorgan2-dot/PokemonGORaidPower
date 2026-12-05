@@ -1,7 +1,6 @@
 <script>
 
 import OffCanvasContainer from "@/Components/Universal/OffCanvasContainer.vue";
-
 import DetailsOffCanvas from "@/Components/Universal/OffCanvasViews/DetailsView.vue";
 import AddEditView from "@/Components/Universal/OffCanvasViews/AddEditView.vue";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
@@ -13,7 +12,6 @@ export default {
     DetailsOffCanvas,
     AddEditView,
   },
-
   data: function () {
     return {
       title: [
