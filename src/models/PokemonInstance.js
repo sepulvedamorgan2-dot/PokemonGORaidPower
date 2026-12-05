@@ -21,9 +21,6 @@ export function PokemonInstance(id, data) {
         ? new Pokemon(data.pokemon)
         : new Pokemon();
     this.cp = data.cp ?? 0;
-    // this.tradeDetails = data.tradeDetails
-    //     ? new TradeDetails(data.tradeDetails)
-    //     : new TradeDetails();
     this.tradeDetails = {
         tradeQuantity: data.tradeDetails?.tradeQuantity ?? 1,
         tradeBackground: data.tradeDetails?.tradeBackground ?? 'None',
@@ -76,19 +73,12 @@ export function PokemonInstance(id, data) {
         const move = moveIndex === 1 ? this.chargedMoveOne : this.chargedMoveTwo;
         return `${prefix}-type${move?.type || ''} ${otherClasses}`.trim();
     };
-    /**
-     *
-     * @returns {DocumentReference<DocumentData, DocumentData>}
-     */
-    this.getDoc = function(user) {
-        return doc(PokelistCollection.getCollection(user), this.id);
-    }
+
 
     this.toFirestore = function() {
         if (this.cp === '' || this.cp === null || this.cp === undefined) {
             this.cp = 50;
         }
-
         return {
             cp: this.cp,
             fastMove: this.fastMove,

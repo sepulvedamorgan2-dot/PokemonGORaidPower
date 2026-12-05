@@ -29,6 +29,11 @@ export default {
       // displayName: '',
     }
   },
+  inject: {
+    fireGlobalToast: {
+      default: null
+    }
+  },
   props: {
     user: {User, required: true},
     loginReason: {String, required: false, default: 'send trade offers, post trade cards and more!'},
@@ -57,6 +62,7 @@ export default {
             // Signed in
             const user = userCredential.user;
             this.$refs.AccountModal.hideModal()
+              this.fireGlobalToast('Logged in successfully!', 'bi-check-circle', 'bg-toast')
             // this.$refs.accountPageTabs.tabNumber++
           })
           .catch((error) => {
@@ -76,12 +82,14 @@ export default {
             // Signed in
             const user = userCredential.user;
             console.log('User account created:', user);
+            this.fireGlobalToast('Account created successfully! Please add your profile details to enable trading.', 'bi-check-circle', 'bg-toast')
             this.errorMessages = []
             this.$refs.accountPageTabs.tabNumber++;
           })
           .catch((error) => {
             const errorCode = error.code;
             const errorMessage = error.message;
+            this.fireGlobalToast(`Error creating account: ${errorMessage}`, 'bi-exclamation-triangle', 'bg-typefire')
             console.error('Error creating account:', errorCode, errorMessage);
           });
     }, async setProfileDetails() {
@@ -102,9 +110,7 @@ export default {
 
       const rawDiscord = (this.user.socialMedia.discord ?? '').trim();
       const rawReddit = (this.user.socialMedia.reddit ?? '').trim();
-      if (!rawDiscord && !rawReddit) {
-        this.errorMessages.push('Must include a contact method for trades');
-      } else {
+
         if (rawDiscord) {
           const normalizedDiscord = rawDiscord.replace(/^@/, '').toLowerCase();
           const discordHandleOrLegacyRegex =
@@ -127,7 +133,7 @@ export default {
           }
           base.socialMedia.reddit = normalizedReddit;
         }
-      }
+
       //catch users removing socials
       if(this.didUserHaveSocials && !base.socialMedia.discord && !base.socialMedia.reddit) {
         console.log('user had socials but removed them')
@@ -144,11 +150,13 @@ export default {
       console.log(new User(cloneDeep(base)))
       UserCollection.updateUser(new User(cloneDeep(base))).then(() => {
         console.log('userupdated')
+        this.fireGlobalToast('Profile details updated successfully!', 'bi-check-circle', 'bg-toast')
         this.$refs.AccountModal.hideModal();
       })
     },
     handleRemovingSocials() {
       UserCollection.handleDeletionOfSocials(this.user).then(() => {
+        this.fireGlobalToast('Social media accounts removed successfully, trade features disabled', 'bi-check-circle', 'bg-toast')
         console.log('user socials removed:(')
 
         this.$refs.AccountModal.hideModal();
@@ -297,9 +305,9 @@ export default {
                       <div class="border rounded-1 p-2 p-sm-3 mt-2 mb-3 bg-light-subtle">
                         <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-1">
                           <span class="fw-semibold small">
-                            Social Contact <span class="text-danger">*</span>
+                            Social Contact <span class="text-typewater">*</span>
                           </span>
-                          <span class="badge text-bg-secondary fw-normal">At least 1 required</span>
+                          <span class="badge text-bg-secondary fw-normal">At least 1 required for trading</span>
                         </div>
                         <div class="form-text mt-1 mb-2">
                           Needed so other players can message you to coordinate trades.

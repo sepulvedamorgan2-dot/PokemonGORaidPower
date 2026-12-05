@@ -1,14 +1,28 @@
 <script>
 import OffCanvasContainer from "@/Components/Universal/OffCanvasContainer.vue";
+import {SIGNED_IN_WITHOUT_CONTACT_INFO} from "@/models/User.js";
 
 export default {
   name: "NavbarOffCanvas",
+  computed: {
+    SIGNED_IN_WITHOUT_CONTACT_INFO() {
+      return SIGNED_IN_WITHOUT_CONTACT_INFO
+    }
+  },
   components: {
     OffCanvasContainer,
 
   },
 
   data: function () {
+  },
+  inject: {
+    authUser: {
+      default: null
+    },
+    determineUserAccess: {
+      default: null
+    }
   },
 
   props: {
@@ -53,25 +67,27 @@ export default {
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-search text-secondary"></i>
-                   <span><router-link to="search-trades" @click="closeOffCanvas" class="text-decoration-none">Search the Trade Hub</router-link></span>
+
+                  <router-link class="text-decoration-none" @click="closeOffCanvas()" to="/search-trades">Search the Trade Hub</router-link>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-collection text-secondary"></i>
-                  <span><router-link to="/trade-cards" @click="closeOffCanvas" class="text-decoration-none">Your Trade Cards</router-link></span>
+                  <router-link class="text-decoration-none" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO) ? closeOffCanvas() : null" :to="authUser?.uid ? '/trade-cards' : {}">Your Trade Cards</router-link>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-box-seam text-secondary"></i>
-                  <span><router-link to="/" @click="closeOffCanvas" class="text-decoration-none">Your PokeList</router-link></span>
+
+                  <router-link class="text-decoration-none" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO) ? closeOffCanvas()  : null" :to="authUser?.uid ? '/' : {}">Your Pokemon</router-link>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-arrow-left-right text-secondary"></i>
-                  <span><router-link to="/offers" @click="closeOffCanvas" class="text-decoration-none">View Your Offers</router-link></span>
+                  <router-link class="text-decoration-none" @click="determineUserAccess(SIGNED_IN_WITHOUT_CONTACT_INFO) ? closeOffCanvas()  : null" :to="authUser?.uid ? '/offers' : {}">View Your Offers</router-link>
 
                 </a>
               </li>
@@ -83,7 +99,8 @@ export default {
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-patch-exclamation text-secondary"></i>
-                  <span><router-link to="#" @click="closeOffCanvas" class="text-decoration-none">Raid Teams</router-link></span>
+                  <span><router-link to="#" @click="closeOffCanvas() " class="text-decoration-none">Raid Teams</router-link></span>
+
                 </a>
               </li>
             </ul>
@@ -94,13 +111,13 @@ export default {
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-sliders2 text-secondary"></i>
-                  <span><router-link to="#" @click="closeOffCanvas" class="text-decoration-none">Search String Generator</router-link></span>
+                  <span><router-link to="#" @click="closeOffCanvas() " class="text-decoration-none">Search String Generator</router-link></span>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="#" class="nav-link link-body-emphasis px-2 py-2 rounded-2 d-flex align-items-center gap-3">
                   <i class="bi bi-egg text-secondary"></i>
-                  <span><router-link to="#" @click="closeOffCanvas" class="text-decoration-none">Sync Egg Distance</router-link></span>
+                  <span><router-link to="#" @click="closeOffCanvas() " class="text-decoration-none">Sync Egg Distance</router-link></span>
                 </a>
               </li>
             </ul>

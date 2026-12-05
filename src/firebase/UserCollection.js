@@ -40,37 +40,29 @@ export class UserCollection {
         const base = user.toFireStore()
         base.socialMedia.discord = '';
         base.socialMedia.reddit = '';
-        const offerList = []
-        const tradeCardList = {items: []}
-        return  UserCollection.updateUser(new User(cloneDeep(base))).then(() => {
-            return OfferCollection.getUserOnlyOffersOnce(user.toFireStore()).then((offers) => {
-                offerList.push(...offers)
-            })
-        }).then(() => {
-            console.log(offerList);
 
-            for (const offer of offerList) {
-                if (offer.status === OfferCollection.PENDING_STATUS) {
-                    OfferCollection.setOfferCanceled(offer)
-                }
+        await UserCollection.updateUser(new User(cloneDeep(base)))
+        const offerList = await OfferCollection.getUserOnlyOffersOnce(user);
+        const tradecardList = {items: []}
+        tradecardList.items = await TradeCardCollection.getUserTradeCardsOnce(user.toFireStore())
+        const filteredTradeCards = tradecardList.items.filter(tradeCard => tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION || tradeCard.status === TradeCardCollection.CARD_STATUS_ACTIVE)
+        await Promise.all(
+            filteredTradeCards.map((tradeCard) =>
+                TradeCardCollection.setTradeCardStatus(tradeCard, TradeCardCollection.CARD_STATUS_UNLISTED),
 
-            }
-            TradeCardCollection.syncTradeCards(tradeCardList, user.toFireStore()).then(() => {
-                if (tradeCardList?.items[0] !== false) {
-                    for (const tradeCard of tradeCardList.items) {
-                        if (tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION) {
-                            TradeCardCollection.setTradeCardStatus(tradeCard, TradeCardCollection.CARD_STATUS_UNLISTED)
-                        }
-                        if (tradeCard.status === TradeCardCollection.CARD_STATUS_ACTIVE) {
-                            TradeCardCollection.setTradeCardStatus(tradeCard, TradeCardCollection.CARD_STATUS_UNLISTED)
-                        }
-                    }
-                    return true
-                }
-            })
-        })
+            )
+        );
 
+        await Promise.all(
+            offerList.map((offer) =>
+
+                (offer.status === OfferCollection.PENDING_STATUS) ? OfferCollection.setOfferCanceled(offer) : Promise.resolve(),
+            )
+        )
+        return true
     }
+
+
 
     static async updateUser(user) {
         const userDocRef = UserCollection.getUserDoc(user.uid);

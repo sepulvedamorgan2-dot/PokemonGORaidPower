@@ -9,10 +9,6 @@
 export function TradeCardList(initialList = []) {
     this.items = initialList ?? [];
 
-    this.setItems = function (newList) {
-        this.items = newList;
-    }
-
     /**
      * If Tradecard has Id, it adds the TradeCard to the list.
      * If the TradeCard does not have an ID,

@@ -46,7 +46,7 @@ export class TradeCardCollection {
     static getRecentAppTradeCardsQuery() {
         return query(TradeCardCollection.getCollection(),
             where('status', '==', TradeCardCollection.CARD_STATUS_ACTIVE),
-            limit(20),
+            limit(30),
             orderBy('lastEdited', 'desc'),
         );
     }

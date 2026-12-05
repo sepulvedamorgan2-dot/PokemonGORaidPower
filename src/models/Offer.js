@@ -4,7 +4,6 @@ import {serverTimestamp} from "firebase/firestore";
 export function Offer(data = {}) {
     this.id = data.id;
     this.status = data.status ?? 'Pending';
-
     this.playerIdArray = data.playerIdArray ?? []
     this.cardCreator = data.cardCreator ?? null
     this.offerCreator = data.offerCreator ?? null

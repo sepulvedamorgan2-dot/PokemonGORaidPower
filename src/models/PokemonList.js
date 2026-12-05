@@ -10,28 +10,10 @@ import {Pokemon} from "@/models/Pokemon.js";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
 import {PokelistCollection} from "@/firebase/PokelistCollection.js";
 export function PokemonList(initialList = []) {
-    /**
-     *
-     * @type {Array<PokemonInstance>|*[]}
-     */
-
     this.items = initialList ?? [false];
-    // /**
-    //  * Sets the items of the Pokémon list to a new list.
-    //  * @param newList
-    //  */
-    /**
-     *
-     * @param newList
-     */
     this.setItems = function(newList = []) {
         this.items = newList;
     }
-    /**
-     * Adds a Pokémon to the list. If the second element of the pokemon parameter is provided, it adds that many copies of the Pokémon.
-     * @param [pokemon, Number]
-     */
-
     this.addSinglePokemon = function(id, pokemon) {
         console.log("Adding single pokemon with id:", id, "and pokemon:", pokemon);
         this.items.push(new PokemonInstance(id, pokemon));

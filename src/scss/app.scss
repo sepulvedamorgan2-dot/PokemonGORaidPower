@@ -51,6 +51,9 @@ button.btn, label.btn, select.form-select {
     opacity: 0.7;
   }
 }
+.force-hover:active {
+    opacity: 0.5;
+}
 .fs-tinyer {
   font-size: 10px;
 }

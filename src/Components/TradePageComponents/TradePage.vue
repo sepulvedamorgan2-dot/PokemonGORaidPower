@@ -9,6 +9,7 @@ import SimpleTradeCard from "@/Components/TradePageComponents/SimpleTradeCard.vu
 import {TradeCardCollection} from "@/firebase/TradeCardCollection.js";
 import {TradeCardListsCollection} from "@/firebase/TradeCardListsCollection.js";
 import SimpleTradeCardSkeleton from "@/Components/SkeletonLoaders/SimpleTradeCardSkeleton.vue";
+import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
 
 export default {
   name: 'TradePage',
@@ -50,6 +51,9 @@ export default {
     },
     fireGlobalToast: {
       default: null
+    },
+    determineUserAccess: {
+      default: null
     }
 
   }, async created() {
@@ -85,6 +89,20 @@ export default {
       }
       return 'bg-secondary';
 
+    },
+    async listAllCards() {
+      if (!this.determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO)) {
+        this.fireGlobalToast('You must have your profile details filled out to list all trade cards', 'bi-exclamation-triangle', 'bg-typefire')
+        return;
+      }
+      await Promise.all(this.tradeCardList.items.map(tradeCard => {
+        if (tradeCard.status === TradeCardCollection.CARD_STATUS_UNLISTED) {
+          tradeCard.status = TradeCardCollection.CARD_STATUS_ACTIVE;
+          return TradeCardCollection.setTradeCardStatus(tradeCard, TradeCardCollection.CARD_STATUS_ACTIVE);
+        }
+      }));
+      this.fireGlobalToast('All trade cards listed successfully!', 'bi-check-circle', 'bg-toast')
+
     }
   },
   watch: {
@@ -92,7 +110,7 @@ export default {
       handler: function () {
         if (this.authUser?.uid &&
             this.tradeCardList.items.some(tradeCard => tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION
-            && this.fireOnlyOnce
+                && this.fireOnlyOnce
             )) {
           this.fireOnlyOnce = false;
           this.fireGlobalToast('You have trade cards that need review', 'bi-exclamation-circle', 'bg-typefire')
@@ -100,7 +118,6 @@ export default {
       }, deep: true
     }
   }
-
 
 
 }
@@ -151,8 +168,17 @@ export default {
       <div v-else>
         <div class="card mb-2">
           <div class="card-body">
-            <h1 class="pb-0" >Your Trade Cards</h1>
-            <p class="pt-0 mb-0 fs-5">{{ tradeCardList.items.length }} active trade cards</p>
+            <div class="d-flex">
+              <div>
+                <h1 class="pb-0">Your Trade Cards</h1>
+                <p class="pt-0 mb-0 fs-5">{{ tradeCardList.items.length }} active trade cards</p>
+              </div>
+              <div class="ms-auto ">
+                <button  class="btn rounded-4 btn-primary" @click="listAllCards">List All</button>
+              </div>
+
+
+            </div>
           </div>
         </div>
         <vue-draggable :delay="100" :delay-on-touch-only="true"
@@ -166,7 +192,8 @@ export default {
                 <div class="ps-2 mb-0" v-if="[TradeCardCollection.CARD_STATUS_ACTIVE,
                  TradeCardCollection.CARD_STATUS_REQUIRES_ACTION,
                   TradeCardCollection.CARD_STATUS_UNLISTED].includes(tradeCard.status)">
-                  <span>Status: <span class="badge" :class="getStatusBadgeClass(tradeCard)">{{tradeCard.status}}</span></span>
+                  <span>Status: <span class="badge"
+                                      :class="getStatusBadgeClass(tradeCard)">{{ tradeCard.status }}</span></span>
                 </div>
               </template>
             </simple-trade-card>
