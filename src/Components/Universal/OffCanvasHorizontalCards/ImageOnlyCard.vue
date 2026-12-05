@@ -10,8 +10,6 @@ export default {
     AddEditOffCanvas: AddEditOffCanvas,
     ImageWithDetails: ImageWithDetails,
   }
-
-
 }
 </script>
 
@@ -21,10 +19,7 @@ export default {
        :class="{ 'position-relative' : true, 'bg-light' : listToHighlight && listToHighlight.some((p) => p.pokemon?.uniquePokemonId === pokemonInstance?.pokemon?.uniquePokemonId)}">
     <image-with-details
         :no-preset-size="true"
-        v-on:click="
-         listToHighlight && listToHighlight.some((p) => p.pokemon.uniquePokemonId === pokemonInstance?.pokemon?.uniquePokemonId) ?
-         $emit('clickedPokemon', [pokemonInstance, true]) :
-          $emit('clickedPokemon', [pokemonInstance, false]);  "
+        v-on:click="$emit('clickedPokemon', (pokemonInstance))"
         :pokemon-instance="pokemonInstance"></image-with-details>
   </div>
 </template>

@@ -20,22 +20,7 @@ export default {
     secondaryPokemonListToSearch: {type: Array, default: []},
   },
   methods: {
-    /**
-     * Handles the click event for a Pokemon instance. If the Pokemon instance is not instantiated, it calls the handleUninstantiatedClick method to fetch and initialize the Pokemon data. Otherwise, it logs the clicked Pokemon instance.
-     * @param [pokemonInstance, Boolean] is either a Pokemon instance or an uninstantiated Pokemon object. If it's uninstantiated, the method will fetch and initialize the Pokemon data.
-     */
-    async handleClick(pokemonInstance) {
-      if (!pokemonInstance[0]?.id) {
-        const pokemonToAdd = await this.handleUninstantiatedClick(pokemonInstance[0]);
-        this.$emit('addPokemon', [pokemonToAdd,  pokemonInstance[1]]);
-      } else{
-        this.$emit('addPokemon', pokemonInstance);
-
-      }
-    },
-
   }
-
 }
 </script>
 
@@ -55,7 +40,7 @@ export default {
       <OffCanvasContainer :title-array="['Add Pokemon']" ref="AddPokemonOffCanvas">
         <template #pageOne>
           <component :secondary-pokemon-list-to-search="secondaryPokemonListToSearch" :is="cardContainerStyle" :card-container-style="HorizontalCardContainerTrade" :list-to-highlight="listToHighlight" :card-style="cardStyle" :list-to-search="pokemonListToSearch"
-                     @clicked-pokemon="handleClick($event)"></component>
+                     @clicked-pokemon="$emit('clickedPokemon', $event)"></component>
         </template>
       </OffCanvasContainer>
     </teleport>

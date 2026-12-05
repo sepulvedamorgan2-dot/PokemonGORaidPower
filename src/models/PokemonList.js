@@ -3,12 +3,7 @@
  * Represents a list of Pokémon.
  * @param initialList {Array<PokemonInstance>} An array of Pokémon(moisturized object) to initialize the list with.
  */
-import {deleteDoc, doc, setDoc} from "firebase/firestore";
-import pokeList from "@/views/PokeList.vue";
-
-import {Pokemon} from "@/models/Pokemon.js";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
-import {PokelistCollection} from "@/firebase/PokelistCollection.js";
 export function PokemonList(initialList = []) {
     this.items = initialList ?? [false];
     this.setItems = function(newList = []) {
@@ -27,21 +22,7 @@ export function PokemonList(initialList = []) {
             this.items.push(newPokemon);
         }
     }
-    /**
-     * Removes a Pokémon from the list by its id.
-     * @param Pokemon the Pokémon to remove.
-     */
-    this.remove = function(pokemon, user) {
-        PokelistCollection.deleteFromPokelist(pokemon, user);
-    }
 
-    this.removeClientSide = function(pokemon) {
-        this.items = this.items.filter(p => p.id !== pokemon.id);
-    }
-
-    this.update = function(pokemon, user) {
-        PokelistCollection.updatePokelistItem(pokemon, user);
-    }
     /**
      * Removes a Pokémon from the list by its image. used when a list doesnt have
      * a full pokemon object and only has the image to identify it.(mostly in the trade card lists)

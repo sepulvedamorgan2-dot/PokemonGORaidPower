@@ -21,6 +21,7 @@ export default {
   },
   methods: {
     async handleClick(pokemonInstance) {
+
       this.selectedPokemon = await this.initPokemon(pokemonInstance);
       this.titleArray = [
         "Add Pokemon",
@@ -28,6 +29,7 @@ export default {
       this.$refs.AddPokemonOffCanvas.pageNumber = 2
     },
     async handleUninstantiatedClick(pokemonInstance) {
+
        return await this.initPokemon(pokemonInstance)
           .then
           ((pokemonInstance) => {

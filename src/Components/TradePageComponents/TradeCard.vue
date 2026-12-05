@@ -8,14 +8,11 @@ import ImageWithDetails from "@/Components/Universal/ImageWithDetails.vue";
 import AlertWithClose from "@/Components/Universal/AlertWithClose.vue";
 import SelectList from "@/Components/TradePageComponents/SelectList.vue";
 import {defaultHaveOptions, defaultWantOptions, TradeCard} from "@/models/TradeCard.js";
-import {PokemonList} from "@/models/PokemonList.js";
 import AddPokemonTradeOffCanvas from "@/Components/Universal/OffCanvasSearch/AddPokemonTradeOffCanvas.vue";
-import wantListCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
 import haveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
 import DualSearchAndDisplay from "@/Components/Universal/OffCanvasSearch/DualSearchAndDisplay.vue";
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
 import PokemonTradeImage from "@/Components/TradePageComponents/PokemonTradeImage.vue";
-
 import ToggleButton from "@/Components/TradePageComponents/ToggleButton.vue";
 import {FLY_TOGGLE_IMAGE_ARRAY} from "@/models/ImageToggleArrays.js";
 import {serverTimestamp} from "firebase/firestore";
@@ -24,11 +21,15 @@ import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.
 import ConfirmActionModal from "@/Components/Universal/Modal/ConfirmActionModal.vue";
 import {UserCollection} from "@/firebase/UserCollection.js";
 import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
+import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
 
 
 export default {
   name: 'TradeCard',
   computed: {
+    ImageOnlyCard() {
+      return ImageOnlyCard
+    },
     UserCollection() {
       return UserCollection
     },
@@ -45,7 +46,7 @@ export default {
       return haveListCard
     },
     wantListCard() {
-      return wantListCard
+      return ImageOnlyCard
     }
   },
   components: {
@@ -68,7 +69,7 @@ export default {
 
       pokemonListFiltered: [],
       mode: 0,
-      tradeCard: null,
+      tradeCard: new TradeCard,
       validation: false,
       warning: false,
     }
@@ -92,17 +93,14 @@ export default {
   },
   watch: {
     tradeCard: {
-      handler: function (newVal) {
-        this.tradeCard.updateOptionClasses();
-      }, deep: true
-    }, warning: {
-
       handler: function () {
-        if (!this.warning) {
-          this.returnNewPokemon()
+        this.tradeCard.updateOptionClasses();
+
+        if (this.tradeCard.wantList.items.length > 0 && this.tradeCard.haveList.items.length > 0) {
+          this.validation = false
         }
-      }
-    }
+      }, deep: true
+    },
   }
   ,
 
@@ -130,40 +128,6 @@ export default {
 
       })
     },
-    manageHaveRemove(pokemon) {
-      if (this.pokemonList.items.some(p => p.id === pokemon.id) && this.warning === true) {
-
-        this.warning = false;
-      }
-      this.tradeCard.removeFromHaveList(pokemon)
-      this.returnNewPokemon()
-
-    }
-    ,
-    addHaveList(pokemon) {
-
-      if (pokemon[1]) {
-        this.tradeCard.removeFromHaveList(pokemon[0])
-      } else {
-        this.tradeCard.addHaveList(pokemon[0]);
-      }
-
-      this.returnNewPokemon();
-
-    }
-    ,
-    addWantedList(pokemon) {
-
-      if (pokemon[1]) {
-        this.tradeCard.removeFromWantedList(pokemon[0])
-      } else {
-        this.validation = false;
-        this.tradeCard.addWantedList(pokemon[0]);
-      }
-
-      this.returnNewPokemon();
-    }
-    ,
     validate() {
       if (!(this.tradeCard.wantList.items.length > 0 && this.tradeCard.haveList.items.length > 0)) {
         this.validation = true
@@ -174,7 +138,6 @@ export default {
     },
     saveTradeCard(publishStatus) {
       if (!this.validate()) {
-        this.validation = true
         return false;
       }
       if (publishStatus) {
@@ -184,22 +147,8 @@ export default {
       this.existingTradeCard.saveCardChanges(this.tradeCard.getUnreffedClone(), this.existingTradeCard.getUnreffedClone());
       this.mode = 0;
     },
-    returnNewPokemon() {
-      this.pokemonListFiltered = Object.assign(new PokemonList(), this.pokemonList, {
-        items: [...this.pokemonList.items]
-      });
-      for (let pokemonInstance of this.tradeCard.haveList.items) {
-        this.pokemonListFiltered.removeClientSide(pokemonInstance.id);
-      }
-      if (this.pokemonListFiltered.items.length === 0) {
-        this.warning = true;
-        this.pokemonListFiltered = {items: [...this.pokemonListApi]}
-      }
-    }
-    ,
     manageAdd(cardToAdd, status) {
-      if (cardToAdd.wantList.items.length < 1) {
-        this.validation = true
+      if (!this.validate()) {
         return false;
       }
       if (cardToAdd.title === '') {
@@ -224,20 +173,6 @@ export default {
         this.tradeCard.status = status;
       })
     },
-    getStatusBadgeClass(tradeCard) {
-      if (tradeCard.status === TradeCardCollection.CARD_STATUS_ACTIVE) {
-        return 'bg-success';
-      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION) {
-        return 'bg-typefire';
-      } else if (tradeCard.status === TradeCardCollection.CARD_STATUS_UNLISTED) {
-        return 'bg-secondary';
-      }
-      return 'bg-secondary';
-
-    }
-  }
-  ,
-  mounted() {
 
   }
   ,
@@ -249,10 +184,8 @@ export default {
     }
     console.log(this.existingTradeCard)
     this.tradeCard = this.existingTradeCard ? this.existingTradeCard.getUnreffedClone() : new TradeCard();
-    this.returnNewPokemon()
+
   }
-
-
 }
 
 </script>
@@ -275,18 +208,8 @@ export default {
     <CardContainer class="" :custom-title="true">
       <template v-slot:card-actions>
         <div class="d-flex  py-0  mb-1">
-
-          <i v-show="mode === 0" v-on:click="mode = 1; returnNewPokemon()"
+          <i v-show="mode === 0" v-on:click="mode = 1;"
              class="bi bi-pencil-fill fs-3 p-2 force-hover mt-1"></i>
-          <!--            <i v-show="mode === 1" v-on:click="mode = 0" class="bi bi-eye me-3 fs-5 mt-1"></i>-->
-          <div v-if="mode === 1 && pokemonListApi"
-          >
-          </div>
-          <div v-if="mode === 1 && !isNew">
-            <!--            <confirm-delete-modal @delete-item="$emit('deleteItem', tradeCard)" :item="{name: tradeCard.title}"><i-->
-            <!--                class="bi bi-trash-fill  p-2 force-hover fs-3 mt-3"></i></confirm-delete-modal>-->
-          </div>
-
         </div>
 
       </template>
@@ -300,7 +223,7 @@ export default {
             <div class="ps-0 mb-0" v-if="[TradeCardCollection.CARD_STATUS_ACTIVE,
                  TradeCardCollection.CARD_STATUS_REQUIRES_ACTION,
                   TradeCardCollection.CARD_STATUS_UNLISTED].includes(tradeCard.status) && mode === 0">
-              <span><span class="badge" :class="getStatusBadgeClass(tradeCard)">{{ tradeCard.status }}</span></span>
+              <span><span class="badge" :class="tradeCard.getStatusBadgeClass()">{{ tradeCard.status }}</span></span>
             </div>
           </div>
 
@@ -326,8 +249,6 @@ export default {
 
               </div>
             </div>
-
-
           </div>
           <div class="ms-1" v-if="mode === 0">
             <h4 v-for="option in tradeCard.wantOptions" :class="{
@@ -336,8 +257,6 @@ export default {
               {{ option.selected }}
             </h4>
           </div>
-
-
           <div class="row ps-0 pt-0 pb-0" v-if="mode === 1">
             <collapse-area teleport-id="want">
               <select-list :options="defaultWantOptions()" :selected-options=" tradeCard.wantOptions">
@@ -354,17 +273,14 @@ export default {
             <div v-if="mode ===1" class=" col col-md-2">
               <div
                   class="d-flex horz-card-img img-fluid w-100 text-center align-items-center   justify-content-center border rounded-4 ">
-
-
                 <add-pokemon-trade-off-canvas
-                    @add-pokemon="addWantedList"
+                    @clicked-pokemon="tradeCard.addWantedList($event);"
                     :card-style="wantListCard"
                     :pokemon-list-to-search="pokemonListApi"
                     :list-to-highlight="tradeCard.wantList.items"
                     :card-container-style="SearchAndDisplayView"
                     :seccondary-pokemon-list-to-search="pokemonListApi"
                 ></add-pokemon-trade-off-canvas>
-
               </div>
               <div class="pb-1">
               </div>
@@ -423,8 +339,8 @@ export default {
               <div
                   class="d-flex horz-card-img img-fluid w-100 text-center align-items-center   justify-content-center border rounded-4 ">
                 <add-pokemon-trade-off-canvas
-                    @add-pokemon="addHaveList"
-                    :card-style="haveListCard"
+                    @clicked-pokemon="tradeCard.addHaveList($event)"
+                    :card-style="ImageOnlyCard"
                     :pokemon-list-to-search="pokemonList.items"
                     :list-to-highlight="tradeCard.haveList.items"
                     :card-container-style="DualSearchAndDisplay"
@@ -440,7 +356,7 @@ export default {
                                  v-for="pokemonInstance in tradeCard.haveList.items"
                                  :key="pokemonInstance.pokemon.image"
                                  :edit-mode="mode === 1"
-                                 @dblclick="mode === 1 ? manageHaveRemove(pokemonInstance) : null"></pokemon-trade-image>
+                                 @dblclick="mode === 1 ? tradeCard.removeFromHaveList(pokemonInstance): null"></pokemon-trade-image>
 
           </vue-draggable>
           <div>
@@ -494,7 +410,7 @@ export default {
                     Confirm and Re-List
                   </button>
                 </div>
-                <!--              TODO-->
+
                 <div class="col-6 col-md-4" v-if="tradeCard.status=== TradeCardCollection.CARD_STATUS_ACTIVE">
                   <button v-on:click="determineUserAccess(SIGNED_IN_WITH_CONTACT_INFO()) ? $refs.confirmActionModal.openModal(() => this.confirmPushToTop()) : null" type="button"
                           class="btn btn-primary w-100 push-button">

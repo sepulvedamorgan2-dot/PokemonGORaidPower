@@ -131,34 +131,56 @@ export function TradeCard(data = {}) {
         })
     }
     this.addHaveList = async function (pokemon) {
-        if (pokemon?.tradeDetails?.tags) {
-            this.haveList.addSinglePokemon(null, pokemon);
-            this.assignFeaturedPokemon();
+        console.log(this.haveList.items.some(p => p.pokemon.image === pokemon.pokemon.image))
+        if(this.haveList.items.some(p => p.pokemon.image === pokemon.pokemon.image)) {
+            console.log('')
+            this.removeFromHaveList(pokemon)
         } else {
-            await GameDataApi.fetchSinglePokemon(pokemon)
-                .then(fetchedPokemon => {
-                    if (fetchedPokemon) {
-                        this.haveList.addSinglePokemon(null, fetchedPokemon);
-                        this.assignFeaturedPokemon();
-                    } else {
-                        console.error('Failed to fetch pokemon for have list:', pokemon);
-                    }
-                });
+            if (pokemon?.id) {
+                this.haveList.addSinglePokemon(null, pokemon);
+                this.assignFeaturedPokemon();
+            } else {
+                await GameDataApi.fetchSinglePokemon(pokemon)
+                    .then(fetchedPokemon => {
+                        if (fetchedPokemon) {
+                            this.haveList.addSinglePokemon(null, fetchedPokemon);
+                            this.assignFeaturedPokemon();
+                        } else {
+                            console.error('Failed to fetch pokemon for have list:', pokemon);
+                        }
+                    });
+            }
+        }
+    }
+    this.getStatusBadgeClass = function() {
+            if (this.status === TradeCardCollection.CARD_STATUS_ACTIVE) {
+                return 'bg-success';
+            } else if (this.status === TradeCardCollection.CARD_STATUS_REQUIRES_ACTION) {
+                return 'bg-typefire';
+            } else if (this.status === TradeCardCollection.CARD_STATUS_UNLISTED) {
+                return 'bg-secondary';
+            }
+            return 'bg-secondary';
         }
 
 
-    }
+
     this.addWantedList = async function (pokemon) {
-        this.wantList.addSinglePokemon(null, pokemon);
+        if(this.wantList.items.some(p => p.pokemon.image === pokemon.pokemon.image)) {
+            this.removeFromWantedList(pokemon)
+        } else {
+            this.wantList.addSinglePokemon(null, pokemon);
+        }
         this.assignFeaturedPokemon()
     }
 
     this.removeFromHaveList = function (pokemon) {
-        if (pokemon?.id) {
-            this.haveList.removeClientSide(pokemon);
-        } else {
+        console.log(pokemon)
+        // if (pokemon?.id) {
+        //     this.haveList.removeClientSide(pokemon);
+        // } else {
             this.haveList.removeByUID(pokemon?.pokemon?.uniquePokemonId);
-        }
+        // }
         this.assignFeaturedPokemon()
     }
     this.removeFromWantedList = function (pokemon) {

@@ -15,7 +15,7 @@ import DualSearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/Dua
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
 import haveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
 import DualSearchAndDisplay from "@/Components/Universal/OffCanvasSearch/DualSearchAndDisplay.vue";
-import wantListCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
+import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
 import {Offer} from "@/models/Offer.js";
 import {SIGNED_IN_WITH_CONTACT_INFO} from "@/models/User.js";
 import {OfferCollection} from "@/firebase/OfferCollection.js";
@@ -26,7 +26,7 @@ export default {
   name: 'OfferTradeCard',
   computed: {
     wantListCard() {
-      return wantListCard
+      return ImageOnlyCard
     },
     DualSearchAndDisplay() {
       return DualSearchAndDisplay

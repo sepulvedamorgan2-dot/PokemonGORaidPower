@@ -50,10 +50,9 @@ export default {
           )
     },
     async initPokemon(pokemonInstance) {
-      if (this.pokemon?.pokemon) {
-        return this.pokemon;
+      if (pokemonInstance?.id) {
+        return pokemonInstance;
       } else {
-
         return GameDataApi.fetchSinglePokemon(pokemonInstance);
       }}
     },

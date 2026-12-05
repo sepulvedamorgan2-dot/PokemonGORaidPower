@@ -4,7 +4,7 @@ import ImageWithDetails from "@/Components/Universal/ImageWithDetails.vue";
 import HorizontalCard from "@/Components/Universal/OffCanvasHorizontalCards/HorizontalCard.vue";
 
 export default {
-  name: "ImageOnlyCard",
+  name: "RaidTeamCard",
   extends: HorizontalCard,
   components: {
     AddEditOffCanvas: AddEditOffCanvas,

@@ -5,7 +5,6 @@ import haveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveLi
 import DualSearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/DualSearchAndDisplay.vue";
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
 import HorizontalCardContainerTrade from "@/Components/Universal/OffCanvasSearch/HorizontalCardContainerTrade.vue";
-import wantListCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
 import TradeCard from "@/Components/TradePageComponents/TradeCard.vue";
 import ToggleCard from "@/Components/TradePageComponents/ToggleCard.vue";
 import TradePage from "@/Components/TradePageComponents/TradePage.vue";
@@ -15,14 +14,14 @@ import {
   MIRROR_TOGGLE_IMAGE_DEFAULT, TRINKET_TOGGLE_IMAGE_ARRAY,
   TRINKET_TOGGLE_IMAGE_DEFAULT
 } from "@/models/ImageToggleArrays.js";
-import imageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
+import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
 import ImageWithDetails from "@/Components/Universal/ImageWithDetails.vue";
 
 export default {
   name: "FindTradeForm",
   computed: {
     imageOnlyCard() {
-      return imageOnlyCard
+      return ImageOnlyCard
     },
     haveListCard() {
       return haveListCard
@@ -37,7 +36,7 @@ export default {
       return HorizontalCardContainerTrade
     },
     wantListCard() {
-      return wantListCard
+      return ImageOnlyCard
     }
   },
   components: {

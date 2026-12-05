@@ -5,7 +5,7 @@ import SearchBar from "@/Components/Universal/SearchBar.vue";
 import HorizontalCardContainer from "@/Components/Universal/OffCanvasSearch/HorizontalCardContainer.vue";
 import SearchAndDisplayView from "@/Components/Universal/OffCanvasSearch/SearchAndDisplayView.vue";
 import HaveListCard from "@/Components/Universal/OffCanvasHorizontalCards/HaveListCard.vue";
-import WantListCard from "@/Components/Universal/OffCanvasHorizontalCards/WantListCard.vue";
+import ImageOnlyCard from "@/Components/Universal/OffCanvasHorizontalCards/ImageOnlyCard.vue";
 
 export default {
   name: "DualSearchAndDisplayView",
@@ -18,7 +18,7 @@ export default {
 
   computed: {
     WantListCard() {
-      return WantListCard
+      return ImageOnlyCard
     },
     HaveListCard() {
       return HaveListCard
