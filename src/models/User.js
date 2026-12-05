@@ -41,8 +41,6 @@ export function User(data) {
             }
         }
         return [SIGNED_IN_WITHOUT_CONTACT_INFO, NOT_SIGNED_IN];
-
-        return undefined;
     }
 }
 export const NOT_SIGNED_IN = false

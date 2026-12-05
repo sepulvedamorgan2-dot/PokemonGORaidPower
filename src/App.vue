@@ -96,27 +96,26 @@ export default {
                       console.error('Error creating user document in Firestore:', error);
                     });
               }
-            }).then(() => {
-          UserCollection.syncUser(firebaseUser.uid, this.user)
-          }).then(() => {
-            PokelistCollection.getSnapShot(this.pokemonList, this.user)
-            OfferCollection.getUserOnlyOffersSnapshot(this.offers, this.user)
-            console.log(this.user.determineUserAccess())
-          }).then(() => {
-          }).catch(error => {
-            console.error('Error synchronizing user data with Firestore:', error);
-          });
+            })
+            .then(() => {
+              UserCollection.syncUser(firebaseUser.uid, this.user)
+            })
+            .then(() => {
+              PokelistCollection.getSnapShot(this.pokemonList, this.user)
+              OfferCollection.getUserOnlyOffersSnapshot(this.offers, this.user)
+            })
+            .catch(error => {
+              console.error('Error synchronizing user data with Firestore:', error);
+            });
       } else {
-        console.log('No user is signed in.');
+        // setting first field or array item to false
+        // indicates that the user is not signed in and prevents errors
+        // from trying to access properties of a null object
         this.user = new User({uid: false})
         this.offers = [false]
         this.pokemonList.items = []
-        console.log(this.user.determineUserAccess())
-
       }
-
     })
-
   },
   provide() {
     return {
@@ -127,8 +126,6 @@ export default {
       profileSignInOffCanvas: computed(() => this.profileSignInOffCanvas),
       determineUserAccess: computed(() => this.determineUserAccess),
       fireGlobalToast: computed(() => this.fireGlobalToast)
-
-
     }
   }
 }
@@ -137,11 +134,10 @@ export default {
 
 <template>
 
-  <NavbarMain  pageTitle="Pokemon Go Raid Power"/>
+  <NavbarMain />
   <toast-container ref="globalToast"></toast-container>
   <account-modal :user="user" ref="accountModal"></account-modal>
-
-  <router-view  :trade-card-list="tradeCardList" :pokemon-list-api="pokemonListAPI" :pokemon-team-list="pokemonTeamList"
+  <router-view :trade-card-list="tradeCardList" :pokemon-list-api="pokemonListAPI" :pokemon-team-list="pokemonTeamList"
                :pokemon-list="pokemonList" :offers="offers"></router-view>
 </template>
 

@@ -39,7 +39,7 @@ export const tagOptions = [
     {
         title: 'Registered',
         key: TAG_KEYS.REGISTERED,
-        optionsArray: [DEFAULT_HIDE_VALUE, 'Unreg', 'Reg'],
+        optionsArray: [DEFAULT_HIDE_VALUE, 'Unregistered', 'Registered'],
     },
     {
         title: 'Elite TM Attacks',

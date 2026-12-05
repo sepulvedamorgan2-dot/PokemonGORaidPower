@@ -1,6 +1,7 @@
 import { Pokemon } from "./Pokemon.js";
 import {doc} from "firebase/firestore";
 import {PokelistCollection} from "@/firebase/PokelistCollection.js";
+import {auth} from "@/firebase/index.js";
 
 
 
@@ -11,7 +12,7 @@ import {PokelistCollection} from "@/firebase/PokelistCollection.js";
  */
 
 export function PokemonInstance(id, data) {
-    this._path = null;
+    this.ownerUid = data.ownerUid ?? null;
     this.id = id ?? null;
     this.fastMove = data.fastMove ?? null;
     this.chargedMoveOne = data.chargedMoveOne ?? null;
@@ -80,12 +81,12 @@ export function PokemonInstance(id, data) {
             this.cp = 50;
         }
         return {
+            ownerUid: this.ownerUid,
             cp: this.cp,
             fastMove: this.fastMove,
             chargedMoveOne: this.chargedMoveOne,
             chargedMoveTwo: this.chargedMoveTwo,
             isShadow: this.isShadow,
-            _path: this._path,
             pokemon: this.pokemon.toFirestore(),
             tradeDetails: this.tradeDetails
         };
