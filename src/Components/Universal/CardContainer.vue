@@ -1,14 +1,11 @@
 <script>
 export default {
   name: "CardContainer",
-
   props: {
     cardTitle: {
       type: String,
-
     },
     customTitle: {type: Boolean, default: false},
-
   },
 }
 </script>

@@ -90,8 +90,8 @@ export default {
 
     </div>
 
-    <pokemon-details-off-canvas @update-item="$emit('updateItem')" :pokemon-instance="pokemonInstance"
-                                @delete-item="item => $emit('deleteItem', item)"></pokemon-details-off-canvas>
+    <pokemon-details-off-canvas ref="pokemonOffCanvas" @update-item="$emit('updateItem')" :pokemon-instance="pokemonInstance"
+                                @delete-item="$refs.pokemonOffCanvas.$refs.PokemonDetailsOffCanvas.hideOffCanvas();$emit('deleteItem', $event)"></pokemon-details-off-canvas>
 
   </div>
 

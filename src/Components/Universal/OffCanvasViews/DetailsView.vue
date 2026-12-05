@@ -2,18 +2,23 @@
 
 import PokemonImageName from "@/Components/Universal/PokemonImageName.vue";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
+import ConfirmDeleteModal from "@/Components/Universal/Modal/ConfirmDeleteModal.vue";
 
 export default {
   name: "DetailsOffCanvas",
   components: {
+    ConfirmDeleteModal,
     PokemonImageName,
-
   },
-
   props: {
     pokemonInstance: {type: PokemonInstance, required: true},
   },
-
+  methods: {
+     confirmDelete() {
+       this.$refs.confirmDelete.$refs.ConfirmDeleteModal.hideModal();
+      this.$emit("deleteItem", this.pokemonInstance);
+    }
+  }
 }
 </script>
 
@@ -30,17 +35,6 @@ export default {
     </div>
     <div>
       <div class="px-3">
-<!--        <div class="mt-3">-->
-<!--          <h5>Details</h5>-->
-<!--        </div>-->
-<!--        <div class="">-->
-<!--          <span v-if="pokemon.isShadow" class="badge p-2 px-3 fs-tiny  typeghost">Shadow</span>-->
-<!--          <span v-if="pokemon.canMegaEvolve" class="badge p-2 px-3 fs-tiny  typefire">Can Mega</span>-->
-<!--          <span v-if="!pokemon.canMegaEvolve && !pokemon.isShadow"-->
-<!--                class="badge p-2 px-3 fs-6  typefire">Cannot Mega/Isnt Shadow</span>-->
-
-<!--        </div>-->
-
 
         <div class="mt-2">
           <h5>Fast Move</h5>
@@ -84,12 +78,18 @@ export default {
       </div>
       <!--                delete button-->
       <div class="px-3">
-<!--        <confirm-delete-modal :item="pokemonInstance"-->
-<!--                              @delete-item="item => $emit('deleteItem', item)"></confirm-delete-modal>-->
+        <button type="button"
+        class="btn btn-danger text-white mb-2 py-2 fs-4 w-100"  @click="$refs.confirmDelete.openModal(() => this.confirmDelete())">Delete Pokemon
+        </button>
+
       </div>
     </div>
+    <confirm-delete-modal ref="confirmDelete"
+                          title="Delete Pokemon"
+                          :message="`Are you sure you want to delete ${pokemonInstance?.pokemon?.name}?`"
 
-    <!-- end -->
+    ></confirm-delete-modal>
+
   </div>
 </template>
 

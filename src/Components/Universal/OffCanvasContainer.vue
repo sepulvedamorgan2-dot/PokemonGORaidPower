@@ -10,7 +10,6 @@ export default {
     }
   },
   props: {
-
     title: {String, required: false},
     titleArray: {Type: Array, required: false},
     logo: {Boolean, required: false, default: false},
@@ -18,9 +17,7 @@ export default {
 
   methods: {
     hideOffCanvas() {
-
       this.bsOffCanvas.hide();
-
     },
     openOffCanvas() {
       this.bsOffCanvas.show();

@@ -121,18 +121,7 @@ export default {
           </select>
         </label>
       </div>
-
     </div>
-
-
-    <!-- done button -->
-    <!--            <div class="row g-2 mt-auto">-->
-    <!--              <div class="col-12">-->
-    <!--                <button type="button" v-on:click="$emit('swapView')"-->
-    <!--                        class="btn btn-primary mb-2 py-2 fs-4 w-100">Universal-->
-    <!--                </button>-->
-    <!--              </div>-->
-    <!--            </div>-->
   </form>
 
 </template>

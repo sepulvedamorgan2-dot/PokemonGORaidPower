@@ -6,12 +6,6 @@ export default {
     ImageWithDetails
   },
   name: "PokemonImageName",
-  data: function () {
-    return {
-
-    }
-  },
-
   props: {
     activeItem: { type: Object }
   },
@@ -26,11 +20,8 @@ export default {
                             :noPresetSize="true" class="bg-white img-fluid details-img w-100 border border-dark-subtle rounded" :alt="activeItem.name"></image-with-details>
       </div>
     </div>
-
     <div v-if="activeItem.pokemon.name" class="">
-
       <h3 class="text-center text-capitalize">{{ activeItem.pokemon.name }}</h3>
-
     </div>
   </div>
 </template>

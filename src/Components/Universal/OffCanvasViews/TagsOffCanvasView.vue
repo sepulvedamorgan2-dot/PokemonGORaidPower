@@ -3,6 +3,7 @@
 import PokemonImageName from "@/Components/Universal/PokemonImageName.vue";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
 import {tagOptions} from "@/models/TradeDetails.js";
+import cloneDeep from "lodash.clonedeep";
 
 export default {
   name: "TagsOffCanvas",
@@ -13,8 +14,7 @@ export default {
   },
   data: function () {
     return {
-      tagOptions: [...tagOptions],
-
+      tagOptions: cloneDeep([...tagOptions]),
     }
   },
 
@@ -27,17 +27,11 @@ export default {
     getClass(type, otherClasses) {
       return ` type${type} ${otherClasses}`;
     },
-
-
-
   },
   mounted() {
-    const indexOfEliteTmTag = (this.tagOptions.findIndex(tag => tag.key === 'eliteTmMoves'));
-
+    const indexOfEliteTmTag = this.tagOptions.findIndex(tag => tag.key === 'eliteTmMoves')
     this.tagOptions[indexOfEliteTmTag].optionsArray = [...this.pokemonInstance.getEliteTmMoves()];
-
   },
-
 }
 </script>
 
@@ -107,15 +101,12 @@ export default {
         <input style="width: 100px" type="number" min="1" max="100" class="form-control" v-model="pokemonInstance.tradeDetails.tradeQuantity">
       </div>
     </div>
-    <!--                delete button-->
 
     <div class="px-3 d-flex flex-column w-100" v-for="tag in tagOptions" :key="tag.key">
       <div class="mt-2" v-if="tag.optionsArray.length > 1">
         <h5>{{ tag.title }}</h5>
-
         <div class="d-flex flex-wrap gap-1" v-if="tag.optionsArray.length > 1">
           <div class="col-auto" v-for="option in tag.optionsArray" :key="option">
-
             <input v-model="pokemonInstance.tradeDetails[tag.key]" :value="option" type="radio" class="text-capitalize btn-check"
                    :name="pokemonInstance.pokemon.image + tag.title"
                    :id="pokemonInstance.pokemon.image + tag.title+option" autocomplete="off"

@@ -1,8 +1,13 @@
 <script>
 import {auth} from "@/firebase/index.js";
-
+import OfferFactory from "@/models/factories/OfferFactory.js";
 export default {
   name: "UserDropdown",
+  computed: {
+    OfferFactory() {
+      return OfferFactory
+    }
+  },
   inject: {
     authUser: {
       default: null
@@ -34,15 +39,8 @@ export default {
           .catch((error) => {
             console.error('Error signing out:', error);
           });
-    },
-  },
-  computed: {
-    getNotificationNumber() {
-      if(this.offers[0] !== null) {
-        return this.offers.filter(offer => offer.status === 'Pending' && offer.offerCreator.uid !== this.authUser?.uid).length;
-      }
     }
-  }
+  },
 }
 </script>
 
@@ -55,11 +53,10 @@ export default {
          aria-expanded="false"
          aria-label="View Offers">
       </i>
-      <span v-if="getNotificationNumber > 0"
+      <span v-if="OfferFactory.getNotificationNumber(offers, authUser) > 0"
           class="position-absolute badge rounded-circle bg-danger d-inline-flex align-items-center justify-content-center p-0"
           style="width: 16px; height: 16px; font-size: 0.65rem; line-height: 1; top: -1px; right: -1px;">
-      {{ getNotificationNumber }}
-      <span class="visually-hidden">unread notifications</span>
+      {{ OfferFactory.getNotificationNumber(offers, authUser) }}
     </span>
 
 
@@ -72,9 +69,9 @@ export default {
                  @click="navigate"
                  class="dropdown-item force-hover d-flex align-items-center justify-content-between gap-2">
                 <span>View Offers</span>
-                <span v-if="getNotificationNumber > 0" class="badge rounded-circle bg-danger d-inline-flex align-items-center justify-content-center p-0"
+                <span v-if="OfferFactory.getNotificationNumber(offers, authUser) > 0" class="badge rounded-circle bg-danger d-inline-flex align-items-center justify-content-center p-0"
                       style="width: 16px; height: 16px; font-size: 0.65rem; line-height: 1;">
-        {{ getNotificationNumber }}
+        {{ OfferFactory.getNotificationNumber(offers, authUser) }}
 
       </span>
               </a>

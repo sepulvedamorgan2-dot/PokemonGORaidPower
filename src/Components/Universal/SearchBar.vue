@@ -38,8 +38,6 @@ export default {
       {{ title }}
     </p>
     <div class="row g-2 mb-2">
-
-
       <div class="col">
         <label aria-label="Search Bar" class="w-100">
           <input type="text" class="form-control" id="searchBar" :placeholder="placeHolder"

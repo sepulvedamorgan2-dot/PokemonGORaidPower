@@ -19,7 +19,6 @@ export default {
   {
     'width-handler alert alert-primary py-2 rounded-pill d-flex mb-2': true,
     ['bg-lighter-' + colorClass + ' border-' + colorClass]: true,
-
   }
 " role="alert">
     <div class=" col-auto d-flex align-items-center justify-content-center text-center">

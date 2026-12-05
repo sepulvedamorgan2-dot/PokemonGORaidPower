@@ -27,7 +27,6 @@ export default {
           }
         }
         return false;
-
       } catch (error){
         return false
       }
@@ -40,7 +39,7 @@ export default {
 
 <template>
   <div v-if="!badImage" style="user-select: none;" class="position-relative ">
-    <img @error="badImage = true" :src="pokemonInstance?.image ? pokemonInstance.image : pokemonInstance?.pokemon?.image"
+    <img @error="badImage = true" :alt="pokemonInstance?.pokemon?.name" :src="pokemonInstance?.image ? pokemonInstance.image : pokemonInstance?.pokemon?.image"
           :class="{'img-fluid ': true, 'horz-card-img': !noPresetSize, 'lucky': testLucky()}">
     <p  v-if="pokemonInstance?.tradeDetails?.tradeQuantity > 1" class="corner-tl-text"> {{ pokemonInstance.tradeDetails.tradeQuantity }}x</p>
     <img v-if="pokemonInstance?.isShadow" src="@/Images/shadow.png" alt="Shadow" class="corner-bl-img">

@@ -2,20 +2,24 @@
 
 import PokemonImageName from "@/Components/Universal/PokemonImageName.vue";
 import {PokemonInstance} from "@/models/PokemonInstance.js";
+import BootstrapCollapse from "@/Components/Universal/BootstrapCollapse.vue";
+import PokemonTagsOffCanvas from "@/Components/Universal/OffCanvasSequences/PokemonTagsOffCanvas.vue";
+import TagsOffCanvas from "@/Components/Universal/OffCanvasViews/TagsOffCanvasView.vue";
 
 
 export default {
   name: "AddEditOffCanvas",
   components: {
+    TagsOffCanvas,
+    PokemonTagsOffCanvas,
+    BootstrapCollapse,
     PokemonImageName,
   },
-
   data: function () {
     return {
       quantity: 1,
     }
   },
-
   props: {
     pokemonInstance: {type: PokemonInstance, required: true},
     isNew: {type: Boolean, default: false},
@@ -50,8 +54,22 @@ export default {
         </div>
 
         <div class="mt-2">
-          <button class="btn btn-primary w-100 rounded-0 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#collapseEX1" aria-expanded="false" aria-controls="collapseEX1">
+          <button class="btn btn-primary w-100 rounded-0 d-flex justify-content-between align-items-center" type="button"
+                  @click="$refs.tradeDetailsCollapse.toggleCollapse()" aria-expanded="false" aria-controls="collapseEX1">
+
+            <span style="visibility: hidden;"><i class="bi bi-chevron-down"></i></span>
+
+            <span>Trade Details (optional)</span>
+
+            <i class="bi bi-chevron-down"></i>
+          </button>
+        </div>
+        <BootstrapCollapse ref="tradeDetailsCollapse">
+          <tags-off-canvas :pokemon-instance="pokemonInstance"></tags-off-canvas>
+        </BootstrapCollapse>
+        <div class="mt-2">
+          <button class="btn btn-primary w-100 rounded-0 d-flex justify-content-between align-items-center" type="button"
+                  @click="$refs.combatDetailsCollapse.toggleCollapse()" aria-expanded="false" aria-controls="collapseEX1">
 
             <span style="visibility: hidden;"><i class="bi bi-chevron-down"></i></span>
 
@@ -60,7 +78,7 @@ export default {
             <i class="bi bi-chevron-down"></i>
           </button>
         </div>
-        <div class="collapse" id="collapseEX1" data-bs-parent="#editTeamCollapse">
+        <BootstrapCollapse ref="combatDetailsCollapse">
           <div class="card bg-light border-0 card-body py-2 pt-0 rounded-0">
             <!-- Fast type div -->
             <div class="row g-2 btn-group mt-2" role="group" aria-label="Pokemon Creature Power Buttons">
@@ -97,14 +115,15 @@ export default {
               </div>
             </div>
           </div>
-        </div>
+        </BootstrapCollapse>
 
         <!-- toggle options -->
         <div class="row g-2 my-2">
           <div>
             <label class="form-check-label">
               <input type="checkbox" id="isShadowedit" v-model="pokemonInstance.isShadow"
-                     class="border-dark-subtle form-check-input">
+                     class="border-dark-subtle form-check-input"
+              @click="$refs.combatDetailsCollapse.toggleCollapse()">
               Shadow
             </label>
           </div>
